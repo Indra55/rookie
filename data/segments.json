@@ -1,0 +1,434 @@
+[
+ {
+  "videoStart": 0.0,
+  "videoEnd": 28.5,
+  "kind": "intro",
+  "period": 1,
+  "clockStart": 0,
+  "clockEnd": 0,
+  "id": "s00"
+ },
+ {
+  "videoStart": 28.5,
+  "videoEnd": 52.0,
+  "period": 1,
+  "clockStart": 131.25,
+  "clockEnd": 154.75,
+  "kind": "live",
+  "id": "s01"
+ },
+ {
+  "videoStart": 52.0,
+  "videoEnd": 57.0,
+  "kind": "replay",
+  "period": 1,
+  "clockStart": 154.75,
+  "clockEnd": 154.75,
+  "id": "s02"
+ },
+ {
+  "videoStart": 57.0,
+  "videoEnd": 77.0,
+  "period": 1,
+  "clockStart": 441.0,
+  "clockEnd": 461.0,
+  "kind": "live",
+  "id": "s03"
+ },
+ {
+  "videoStart": 77.0,
+  "videoEnd": 83.5,
+  "kind": "replay",
+  "period": 1,
+  "clockStart": 461.0,
+  "clockEnd": 461.0,
+  "id": "s04"
+ },
+ {
+  "videoStart": 83.5,
+  "videoEnd": 104.5,
+  "period": 1,
+  "clockStart": 1079.5,
+  "clockEnd": 1100.5,
+  "kind": "live",
+  "id": "s05"
+ },
+ {
+  "videoStart": 104.5,
+  "videoEnd": 113.0,
+  "kind": "replay",
+  "period": 1,
+  "clockStart": 1100.5,
+  "clockEnd": 1100.5,
+  "id": "s06"
+ },
+ {
+  "videoStart": 113.0,
+  "videoEnd": 114.5,
+  "period": 1,
+  "clockStart": 1133.25,
+  "clockEnd": 1134.75,
+  "kind": "live",
+  "id": "s07"
+ },
+ {
+  "videoStart": 114.5,
+  "videoEnd": 124.5,
+  "period": 1,
+  "clockStart": 1138.5,
+  "clockEnd": 1148.5,
+  "kind": "live",
+  "id": "s08"
+ },
+ {
+  "videoStart": 124.5,
+  "videoEnd": 128.5,
+  "kind": "replay",
+  "period": 1,
+  "clockStart": 1148.5,
+  "clockEnd": 1148.5,
+  "id": "s09"
+ },
+ {
+  "videoStart": 128.5,
+  "videoEnd": 145.5,
+  "period": 1,
+  "clockStart": 1239.5,
+  "clockEnd": 1256.5,
+  "kind": "live",
+  "id": "s10"
+ },
+ {
+  "videoStart": 145.5,
+  "videoEnd": 150.0,
+  "kind": "replay",
+  "period": 1,
+  "clockStart": 1256.5,
+  "clockEnd": 1256.5,
+  "id": "s11"
+ },
+ {
+  "videoStart": 150.0,
+  "videoEnd": 152.5,
+  "period": 1,
+  "clockStart": 1331.25,
+  "clockEnd": 1333.75,
+  "kind": "live",
+  "id": "s12"
+ },
+ {
+  "videoStart": 152.5,
+  "videoEnd": 165.0,
+  "period": 1,
+  "clockStart": 1339.25,
+  "clockEnd": 1351.75,
+  "kind": "live",
+  "id": "s13"
+ },
+ {
+  "videoStart": 165.0,
+  "videoEnd": 172.5,
+  "kind": "replay",
+  "period": 1,
+  "clockStart": 1351.75,
+  "clockEnd": 1351.75,
+  "id": "s14"
+ },
+ {
+  "videoStart": 172.5,
+  "videoEnd": 190.5,
+  "period": 1,
+  "clockStart": 2110.5,
+  "clockEnd": 2128.5,
+  "kind": "live",
+  "id": "s15"
+ },
+ {
+  "videoStart": 190.5,
+  "videoEnd": 228.0,
+  "kind": "replay",
+  "period": 1,
+  "clockStart": 2128.5,
+  "clockEnd": 2128.5,
+  "id": "s16"
+ },
+ {
+  "videoStart": 228.0,
+  "videoEnd": 238.5,
+  "period": 2,
+  "clockStart": 2921.25,
+  "clockEnd": 2931.75,
+  "kind": "live",
+  "id": "s17"
+ },
+ {
+  "videoStart": 238.5,
+  "videoEnd": 242.0,
+  "kind": "replay",
+  "period": 2,
+  "clockStart": 2931.75,
+  "clockEnd": 2931.75,
+  "id": "s18"
+ },
+ {
+  "videoStart": 242.0,
+  "videoEnd": 259.0,
+  "period": 2,
+  "clockStart": 3488.5,
+  "clockEnd": 3505.5,
+  "kind": "live",
+  "id": "s19"
+ },
+ {
+  "videoStart": 259.0,
+  "videoEnd": 264.5,
+  "kind": "replay",
+  "period": 2,
+  "clockStart": 3505.5,
+  "clockEnd": 3505.5,
+  "id": "s20"
+ },
+ {
+  "videoStart": 264.5,
+  "videoEnd": 279.0,
+  "period": 2,
+  "clockStart": 4197.25,
+  "clockEnd": 4211.75,
+  "kind": "live",
+  "id": "s21"
+ },
+ {
+  "videoStart": 279.0,
+  "videoEnd": 283.0,
+  "kind": "replay",
+  "period": 2,
+  "clockStart": 4211.75,
+  "clockEnd": 4211.75,
+  "id": "s22"
+ },
+ {
+  "videoStart": 283.0,
+  "videoEnd": 301.5,
+  "period": 2,
+  "clockStart": 4679.25,
+  "clockEnd": 4697.75,
+  "kind": "live",
+  "id": "s23"
+ },
+ {
+  "videoStart": 301.5,
+  "videoEnd": 313.0,
+  "kind": "replay",
+  "period": 2,
+  "clockStart": 4697.75,
+  "clockEnd": 4697.75,
+  "id": "s24"
+ },
+ {
+  "videoStart": 313.0,
+  "videoEnd": 349.0,
+  "period": 2,
+  "clockStart": 4738.5,
+  "clockEnd": 4774.5,
+  "kind": "live",
+  "id": "s25"
+ },
+ {
+  "videoStart": 349.0,
+  "videoEnd": 357.0,
+  "kind": "replay",
+  "period": 2,
+  "clockStart": 4774.5,
+  "clockEnd": 4774.5,
+  "id": "s26"
+ },
+ {
+  "videoStart": 357.0,
+  "videoEnd": 392.5,
+  "period": 2,
+  "clockStart": 4832.25,
+  "clockEnd": 4867.75,
+  "kind": "live",
+  "id": "s27"
+ },
+ {
+  "videoStart": 392.5,
+  "videoEnd": 428.0,
+  "kind": "replay",
+  "period": 2,
+  "clockStart": 4867.75,
+  "clockEnd": 4867.75,
+  "id": "s28"
+ },
+ {
+  "videoStart": 428.0,
+  "videoEnd": 446.0,
+  "period": 2,
+  "clockStart": 5029.5,
+  "clockEnd": 5047.5,
+  "kind": "live",
+  "id": "s29"
+ },
+ {
+  "videoStart": 446.0,
+  "videoEnd": 455.5,
+  "kind": "replay",
+  "period": 2,
+  "clockStart": 5047.5,
+  "clockEnd": 5047.5,
+  "id": "s30"
+ },
+ {
+  "videoStart": 455.5,
+  "videoEnd": 465.0,
+  "period": 2,
+  "clockStart": 5060.25,
+  "clockEnd": 5069.75,
+  "kind": "live",
+  "id": "s31"
+ },
+ {
+  "videoStart": 465.0,
+  "videoEnd": 477.0,
+  "period": 2,
+  "clockStart": 5567.25,
+  "clockEnd": 5579.25,
+  "kind": "live",
+  "id": "s32"
+ },
+ {
+  "videoStart": 477.0,
+  "videoEnd": 482.0,
+  "kind": "replay",
+  "period": 2,
+  "clockStart": 5579.25,
+  "clockEnd": 5579.25,
+  "id": "s33"
+ },
+ {
+  "videoStart": 482.0,
+  "videoEnd": 498.5,
+  "period": 2,
+  "clockStart": 5613.25,
+  "clockEnd": 5629.75,
+  "kind": "live",
+  "id": "s34"
+ },
+ {
+  "videoStart": 498.5,
+  "videoEnd": 509.5,
+  "kind": "replay",
+  "period": 2,
+  "clockStart": 5629.75,
+  "clockEnd": 5629.75,
+  "id": "s35"
+ },
+ {
+  "videoStart": 509.5,
+  "videoEnd": 524.5,
+  "period": 2,
+  "clockStart": 5786.5,
+  "clockEnd": 5801.5,
+  "kind": "live",
+  "id": "s36"
+ },
+ {
+  "videoStart": 524.5,
+  "videoEnd": 534.0,
+  "kind": "replay",
+  "period": 2,
+  "clockStart": 5801.5,
+  "clockEnd": 5801.5,
+  "id": "s37"
+ },
+ {
+  "videoStart": 534.0,
+  "videoEnd": 560.0,
+  "period": 4,
+  "clockStart": 6463.5,
+  "clockEnd": 6489.5,
+  "kind": "live",
+  "id": "s38"
+ },
+ {
+  "videoStart": 560.0,
+  "videoEnd": 591.0,
+  "kind": "replay",
+  "period": 4,
+  "clockStart": 6489.5,
+  "clockEnd": 6489.5,
+  "id": "s39"
+ },
+ {
+  "videoStart": 591.0,
+  "videoEnd": 607.0,
+  "period": 4,
+  "clockStart": 6869.0,
+  "clockEnd": 6885.0,
+  "kind": "live",
+  "id": "s40"
+ },
+ {
+  "videoStart": 607.0,
+  "videoEnd": 623.5,
+  "period": 4,
+  "clockStart": 6930.25,
+  "clockEnd": 6946.75,
+  "kind": "live",
+  "id": "s41"
+ },
+ {
+  "videoStart": 623.5,
+  "videoEnd": 631.0,
+  "kind": "replay",
+  "period": 4,
+  "clockStart": 6946.75,
+  "clockEnd": 6946.75,
+  "id": "s42"
+ },
+ {
+  "videoStart": 631.0,
+  "videoEnd": 638.0,
+  "period": 4,
+  "clockStart": 6998.0,
+  "clockEnd": 7005.0,
+  "kind": "live",
+  "id": "s43"
+ },
+ {
+  "videoStart": 638.0,
+  "videoEnd": 656.5,
+  "period": 4,
+  "clockStart": 7013.25,
+  "clockEnd": 7031.75,
+  "kind": "live",
+  "id": "s44"
+ },
+ {
+  "videoStart": 656.5,
+  "videoEnd": 664,
+  "kind": "replay",
+  "period": 4,
+  "clockStart": 7031.75,
+  "clockEnd": 7031.75,
+  "id": "s45"
+ },
+ {
+  "videoStart": 664,
+  "videoEnd": 681,
+  "period": 5,
+  "clockStart": 7542.4,
+  "clockEnd": 7559.4,
+  "kind": "live",
+  "id": "s46"
+ },
+ {
+  "videoStart": 681,
+  "videoEnd": 716.1,
+  "period": 5,
+  "clockStart": 7559.4,
+  "clockEnd": 7559.4,
+  "kind": "post",
+  "id": "s47"
+ }
+]

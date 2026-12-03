@@ -1,0 +1,2545 @@
+[
+ {
+  "id": "offside-1-00228",
+  "type": "offside",
+  "concept": "offside",
+  "period": 1,
+  "minute": 2,
+  "second": 28,
+  "matchT": 148.0,
+  "videoT": 45.9,
+  "segmentId": "s01",
+  "team": "ARG",
+  "player": 29560,
+  "location": [
+   96.7,
+   49.8
+  ],
+  "endLocation": [
+   110.9,
+   44.6
+  ],
+  "xg": null,
+  "card": null,
+  "outcome": null,
+  "importance": 2,
+  "callable": false,
+  "passer": 7797
+ },
+ {
+  "id": "big_chance-1-00736",
+  "type": "big_chance",
+  "concept": "big_chance",
+  "period": 1,
+  "minute": 7,
+  "second": 36,
+  "matchT": 456.4,
+  "videoT": 73.0,
+  "segmentId": "s03",
+  "team": "ARG",
+  "player": 7797,
+  "location": [
+   99.2,
+   47.9
+  ],
+  "endLocation": [
+   108.1,
+   40.4
+  ],
+  "xg": 0.06,
+  "card": null,
+  "outcome": "Blocked",
+  "importance": 2,
+  "callable": false,
+  "chain": [
+   {
+    "from": [
+     75.8,
+     26.9
+    ],
+    "to": [
+     94.2,
+     14.1
+    ],
+    "pl": 27886,
+    "toPl": 2995
+   },
+   {
+    "from": [
+     98.5,
+     10.2
+    ],
+    "to": [
+     92.9,
+     11.3
+    ],
+    "pl": 2995,
+    "toPl": 27886
+   },
+   {
+    "from": [
+     89.5,
+     12.3
+    ],
+    "to": [
+     84.1,
+     21.3
+    ],
+    "pl": 27886,
+    "toPl": 38718
+   },
+   {
+    "from": [
+     110.6,
+     17.9
+    ],
+    "to": [
+     106.4,
+     12.3
+    ],
+    "pl": 29560,
+    "toPl": 2995
+   },
+   {
+    "from": [
+     115.1,
+     21.3
+    ],
+    "to": [
+     98.7,
+     51.7
+    ],
+    "pl": 2995,
+    "toPl": 7797
+   }
+  ]
+ },
+ {
+  "id": "handball-1-01205",
+  "type": "handball",
+  "concept": "handball",
+  "period": 1,
+  "minute": 12,
+  "second": 5,
+  "matchT": 725.0,
+  "videoT": null,
+  "segmentId": null,
+  "team": "ARG",
+  "player": 29560,
+  "location": [
+   17.9,
+   28.5
+  ],
+  "endLocation": null,
+  "xg": null,
+  "card": null,
+  "outcome": null,
+  "importance": 1,
+  "callable": false
+ },
+ {
+  "id": "offside-1-01353",
+  "type": "offside",
+  "concept": "offside",
+  "period": 1,
+  "minute": 13,
+  "second": 53,
+  "matchT": 833.0,
+  "videoT": null,
+  "segmentId": null,
+  "team": "ARG",
+  "player": 2995,
+  "location": [
+   94.8,
+   20.5
+  ],
+  "endLocation": [
+   109.1,
+   21.5
+  ],
+  "xg": null,
+  "card": null,
+  "outcome": null,
+  "importance": 2,
+  "callable": false,
+  "passer": 5507
+ },
+ {
+  "id": "big_chance-1-01615",
+  "type": "big_chance",
+  "concept": "big_chance",
+  "period": 1,
+  "minute": 16,
+  "second": 15,
+  "matchT": 975.9,
+  "videoT": null,
+  "segmentId": null,
+  "team": "ARG",
+  "player": 2995,
+  "location": [
+   103.1,
+   34.6
+  ],
+  "endLocation": [
+   120.0,
+   39.6
+  ],
+  "xg": 0.11,
+  "card": null,
+  "outcome": "Off T",
+  "importance": 2,
+  "callable": false,
+  "chain": [
+   {
+    "from": [
+     89.3,
+     58.8
+    ],
+    "to": [
+     110.2,
+     56.8
+    ],
+    "pl": 5503,
+    "toPl": 7797
+   },
+   {
+    "from": [
+     110.2,
+     56.8
+    ],
+    "to": [
+     106.4,
+     45.5
+    ],
+    "pl": 7797,
+    "toPl": 5503
+   }
+  ]
+ },
+ {
+  "id": "free_kick-1-01901",
+  "type": "free_kick",
+  "concept": "free_kick",
+  "period": 1,
+  "minute": 19,
+  "second": 1,
+  "matchT": 1141.0,
+  "videoT": 117.5,
+  "segmentId": "s08",
+  "team": "FRA",
+  "player": 5487,
+  "location": [
+   112.3,
+   13.4
+  ],
+  "endLocation": [
+   114.1,
+   43.4
+  ],
+  "xg": null,
+  "card": null,
+  "outcome": null,
+  "importance": 1,
+  "callable": false
+ },
+ {
+  "id": "penalty_awarded-1-02053",
+  "type": "penalty_awarded",
+  "concept": "penalty",
+  "period": 1,
+  "minute": 20,
+  "second": 53,
+  "matchT": 1253.0,
+  "videoT": 142.7,
+  "segmentId": "s10",
+  "team": "ARG",
+  "player": 2995,
+  "location": [
+   112.5,
+   20.8
+  ],
+  "endLocation": null,
+  "xg": null,
+  "card": null,
+  "outcome": null,
+  "importance": 3,
+  "callable": false,
+  "handball": false,
+  "fouledBy": 5477
+ },
+ {
+  "id": "penalty_kick-1-02224",
+  "type": "penalty_kick",
+  "concept": "penalty",
+  "period": 1,
+  "minute": 22,
+  "second": 24,
+  "matchT": 1344.6,
+  "videoT": 158.0,
+  "segmentId": "s13",
+  "team": "ARG",
+  "player": 5503,
+  "location": [
+   108.0,
+   40.0
+  ],
+  "endLocation": [
+   120.0,
+   41.8
+  ],
+  "xg": 0.78,
+  "card": null,
+  "outcome": "Goal",
+  "importance": 3,
+  "callable": true,
+  "callAt": 154.0
+ },
+ {
+  "id": "offside-1-02906",
+  "type": "offside",
+  "concept": "offside",
+  "period": 1,
+  "minute": 29,
+  "second": 6,
+  "matchT": 1746.0,
+  "videoT": null,
+  "segmentId": null,
+  "team": "ARG",
+  "player": 5503,
+  "location": [
+   113.0,
+   73.3
+  ],
+  "endLocation": null,
+  "xg": null,
+  "card": null,
+  "outcome": null,
+  "importance": 2,
+  "callable": false
+ },
+ {
+  "id": "goal-1-03522",
+  "type": "goal",
+  "concept": "goal",
+  "period": 1,
+  "minute": 35,
+  "second": 22,
+  "matchT": 2122.5,
+  "videoT": 185.1,
+  "segmentId": "s15",
+  "team": "ARG",
+  "player": 2995,
+  "location": [
+   111.8,
+   32.1
+  ],
+  "endLocation": [
+   120.0,
+   41.7
+  ],
+  "xg": 0.3,
+  "card": null,
+  "outcome": "Goal",
+  "importance": 3,
+  "callable": false,
+  "chain": [
+   {
+    "from": [
+     25.9,
+     71.8
+    ],
+    "to": [
+     41.6,
+     59.2
+    ],
+    "pl": 29201,
+    "toPl": 27886
+   },
+   {
+    "from": [
+     41.8,
+     59.0
+    ],
+    "to": [
+     53.1,
+     61.8
+    ],
+    "pl": 27886,
+    "toPl": 5503
+   },
+   {
+    "from": [
+     52.9,
+     61.8
+    ],
+    "to": [
+     62.5,
+     68.2
+    ],
+    "pl": 5503,
+    "toPl": 29560
+   },
+   {
+    "from": [
+     63.2,
+     68.2
+    ],
+    "to": [
+     99.3,
+     54.9
+    ],
+    "pl": 29560,
+    "toPl": 27886
+   },
+   {
+    "from": [
+     99.3,
+     54.9
+    ],
+    "to": [
+     111.8,
+     32.1
+    ],
+    "pl": 27886,
+    "toPl": 2995
+   }
+  ],
+  "assist": 27886
+ },
+ {
+  "id": "substitution-1-04032",
+  "type": "substitution",
+  "concept": "substitution",
+  "period": 1,
+  "minute": 40,
+  "second": 32,
+  "matchT": 2432.0,
+  "videoT": null,
+  "segmentId": null,
+  "team": "FRA",
+  "player": 5477,
+  "location": null,
+  "endLocation": null,
+  "xg": null,
+  "card": null,
+  "outcome": null,
+  "importance": 1,
+  "callable": false,
+  "on": 22097,
+  "reason": "Tactical"
+ },
+ {
+  "id": "substitution-1-04101",
+  "type": "substitution",
+  "concept": "substitution",
+  "period": 1,
+  "minute": 41,
+  "second": 1,
+  "matchT": 2461.0,
+  "videoT": null,
+  "segmentId": null,
+  "team": "FRA",
+  "player": 3604,
+  "location": null,
+  "endLocation": null,
+  "xg": null,
+  "card": null,
+  "outcome": null,
+  "importance": 1,
+  "callable": false,
+  "on": 2972,
+  "reason": "Tactical"
+ },
+ {
+  "id": "added_time-1-04500",
+  "type": "added_time",
+  "concept": "added_time",
+  "period": 1,
+  "minute": 45,
+  "second": 0,
+  "matchT": 2700.0,
+  "videoT": null,
+  "segmentId": null,
+  "team": null,
+  "player": null,
+  "location": null,
+  "endLocation": null,
+  "xg": null,
+  "card": null,
+  "outcome": null,
+  "importance": 1,
+  "callable": false
+ },
+ {
+  "id": "card-1-05121",
+  "type": "card",
+  "concept": "yellow_card",
+  "period": 1,
+  "minute": 51,
+  "second": 21,
+  "matchT": 3081.0,
+  "videoT": null,
+  "segmentId": null,
+  "team": "ARG",
+  "player": 38718,
+  "location": [
+   71.2,
+   75.1
+  ],
+  "endLocation": null,
+  "xg": null,
+  "card": "yellow",
+  "outcome": null,
+  "importance": 2,
+  "callable": false,
+  "handball": false,
+  "dive": false,
+  "fouled": 22097
+ },
+ {
+  "id": "big_save-2-04849",
+  "type": "big_save",
+  "concept": "save",
+  "period": 2,
+  "minute": 48,
+  "second": 49,
+  "matchT": 3384.9,
+  "videoT": 237.6,
+  "segmentId": "s17",
+  "team": "ARG",
+  "player": 7797,
+  "location": [
+   103.3,
+   52.3
+  ],
+  "endLocation": [
+   117.6,
+   41.6
+  ],
+  "xg": 0.04,
+  "card": null,
+  "outcome": "Saved",
+  "importance": 2,
+  "callable": false,
+  "chain": [
+   {
+    "from": [
+     79.4,
+     80.0
+    ],
+    "to": [
+     100.4,
+     65.2
+    ],
+    "pl": 29201,
+    "toPl": 5503
+   },
+   {
+    "from": [
+     69.8,
+     35.0
+    ],
+    "to": [
+     78.8,
+     44.0
+    ],
+    "pl": 20572,
+    "toPl": 5503
+   },
+   {
+    "from": [
+     81.3,
+     32.9
+    ],
+    "to": [
+     99.7,
+     22.4
+    ],
+    "pl": 5503,
+    "toPl": 2995
+   },
+   {
+    "from": [
+     106.8,
+     20.9
+    ],
+    "to": [
+     103.3,
+     52.3
+    ],
+    "pl": 2995,
+    "toPl": 7797
+   }
+  ]
+ },
+ {
+  "id": "card-2-05412",
+  "type": "card",
+  "concept": "yellow_card",
+  "period": 2,
+  "minute": 54,
+  "second": 12,
+  "matchT": 3707.0,
+  "videoT": null,
+  "segmentId": null,
+  "team": "FRA",
+  "player": 3026,
+  "location": [
+   45.5,
+   76.4
+  ],
+  "endLocation": null,
+  "xg": null,
+  "card": "yellow",
+  "outcome": null,
+  "importance": 2,
+  "callable": false,
+  "handball": false,
+  "dive": false,
+  "fouled": 7797
+ },
+ {
+  "id": "big_save-2-05821",
+  "type": "big_save",
+  "concept": "save",
+  "period": 2,
+  "minute": 58,
+  "second": 21,
+  "matchT": 3956.4,
+  "videoT": 255.3,
+  "segmentId": "s19",
+  "team": "ARG",
+  "player": 29560,
+  "location": [
+   110.5,
+   24.9
+  ],
+  "endLocation": [
+   119.4,
+   35.8
+  ],
+  "xg": 0.06,
+  "card": null,
+  "outcome": "Saved",
+  "importance": 2,
+  "callable": false,
+  "chain": [
+   {
+    "from": [
+     67.6,
+     71.8
+    ],
+    "to": [
+     63.1,
+     76.1
+    ],
+    "pl": 5503,
+    "toPl": 29201
+   },
+   {
+    "from": [
+     79.4,
+     11.5
+    ],
+    "to": [
+     82.8,
+     16.0
+    ],
+    "pl": 5507,
+    "toPl": 2995
+   },
+   {
+    "from": [
+     84.7,
+     20.3
+    ],
+    "to": [
+     98.2,
+     26.7
+    ],
+    "pl": 2995,
+    "toPl": 29560
+   }
+  ]
+ },
+ {
+  "id": "offside-2-05855",
+  "type": "offside",
+  "concept": "offside",
+  "period": 2,
+  "minute": 58,
+  "second": 55,
+  "matchT": 3990.0,
+  "videoT": null,
+  "segmentId": null,
+  "team": "FRA",
+  "player": 3009,
+  "location": [
+   55.5,
+   5.5
+  ],
+  "endLocation": [
+   94.0,
+   26.2
+  ],
+  "xg": null,
+  "card": null,
+  "outcome": null,
+  "importance": 2,
+  "callable": false,
+  "passer": 6704
+ },
+ {
+  "id": "big_chance-2-05951",
+  "type": "big_chance",
+  "concept": "big_chance",
+  "period": 2,
+  "minute": 59,
+  "second": 51,
+  "matchT": 4046.7,
+  "videoT": null,
+  "segmentId": null,
+  "team": "ARG",
+  "player": 5503,
+  "location": [
+   109.7,
+   46.0
+  ],
+  "endLocation": [
+   120.0,
+   45.5
+  ],
+  "xg": 0.12,
+  "card": null,
+  "outcome": "Off T",
+  "importance": 2,
+  "callable": false,
+  "chain": [
+   {
+    "from": [
+     57.6,
+     13.6
+    ],
+    "to": [
+     76.6,
+     8.9
+    ],
+    "pl": 5507,
+    "toPl": 2995
+   },
+   {
+    "from": [
+     112.1,
+     22.4
+    ],
+    "to": [
+     106.6,
+     37.0
+    ],
+    "pl": 2995,
+    "toPl": 5503
+   }
+  ]
+ },
+ {
+  "id": "substitution-2-06351",
+  "type": "substitution",
+  "concept": "substitution",
+  "period": 2,
+  "minute": 63,
+  "second": 51,
+  "matchT": 4286.0,
+  "videoT": null,
+  "segmentId": null,
+  "team": "ARG",
+  "player": 2995,
+  "location": null,
+  "endLocation": null,
+  "xg": null,
+  "card": null,
+  "outcome": null,
+  "importance": 1,
+  "callable": false,
+  "on": 19597,
+  "reason": "Tactical"
+ },
+ {
+  "id": "big_chance-2-06715",
+  "type": "big_chance",
+  "concept": "big_chance",
+  "period": 2,
+  "minute": 67,
+  "second": 15,
+  "matchT": 4490.8,
+  "videoT": null,
+  "segmentId": null,
+  "team": "FRA",
+  "player": 22097,
+  "location": [
+   113.4,
+   34.6
+  ],
+  "endLocation": [
+   120.0,
+   31.5
+  ],
+  "xg": 0.1,
+  "card": null,
+  "outcome": "Off T",
+  "importance": 2,
+  "callable": false,
+  "chain": [
+   {
+    "from": [
+     120.0,
+     0.1
+    ],
+    "to": [
+     113.4,
+     34.6
+    ],
+    "pl": 5487,
+    "toPl": 22097
+   }
+  ]
+ },
+ {
+  "id": "handball-2-06840",
+  "type": "handball",
+  "concept": "handball",
+  "period": 2,
+  "minute": 68,
+  "second": 40,
+  "matchT": 4575.0,
+  "videoT": null,
+  "segmentId": null,
+  "team": "ARG",
+  "player": 38718,
+  "location": [
+   77.8,
+   57.6
+  ],
+  "endLocation": null,
+  "xg": null,
+  "card": null,
+  "outcome": null,
+  "importance": 1,
+  "callable": false
+ },
+ {
+  "id": "big_chance-2-07009",
+  "type": "big_chance",
+  "concept": "big_chance",
+  "period": 2,
+  "minute": 70,
+  "second": 9,
+  "matchT": 4664.9,
+  "videoT": 277.4,
+  "segmentId": "s21",
+  "team": "FRA",
+  "player": 3009,
+  "location": [
+   102.5,
+   27.9
+  ],
+  "endLocation": [
+   120.0,
+   38.8
+  ],
+  "xg": 0.05,
+  "card": null,
+  "outcome": "Off T",
+  "importance": 2,
+  "callable": false,
+  "chain": [
+   {
+    "from": [
+     78.3,
+     17.9
+    ],
+    "to": [
+     68.1,
+     21.5
+    ],
+    "pl": 10481,
+    "toPl": 3026
+   },
+   {
+    "from": [
+     72.6,
+     18.1
+    ],
+    "to": [
+     81.3,
+     3.4
+    ],
+    "pl": 3026,
+    "toPl": 6704
+   },
+   {
+    "from": [
+     81.3,
+     3.4
+    ],
+    "to": [
+     98.2,
+     3.4
+    ],
+    "pl": 6704,
+    "toPl": 3009
+   }
+  ]
+ },
+ {
+  "id": "substitution-2-07027",
+  "type": "substitution",
+  "concept": "substitution",
+  "period": 2,
+  "minute": 70,
+  "second": 27,
+  "matchT": 4682.0,
+  "videoT": null,
+  "segmentId": null,
+  "team": "FRA",
+  "player": 6704,
+  "location": null,
+  "endLocation": null,
+  "xg": null,
+  "card": null,
+  "outcome": null,
+  "importance": 1,
+  "callable": false,
+  "on": 24778,
+  "reason": "Tactical"
+ },
+ {
+  "id": "substitution-2-07029",
+  "type": "substitution",
+  "concept": "substitution",
+  "period": 2,
+  "minute": 70,
+  "second": 29,
+  "matchT": 4684.0,
+  "videoT": null,
+  "segmentId": null,
+  "team": "FRA",
+  "player": 5487,
+  "location": null,
+  "endLocation": null,
+  "xg": null,
+  "card": null,
+  "outcome": null,
+  "importance": 1,
+  "callable": false,
+  "on": 8217,
+  "reason": "Tactical"
+ },
+ {
+  "id": "penalty_awarded-2-07813",
+  "type": "penalty_awarded",
+  "concept": "penalty",
+  "period": 2,
+  "minute": 78,
+  "second": 13,
+  "matchT": 5148.0,
+  "videoT": 297.1,
+  "segmentId": "s23",
+  "team": "FRA",
+  "player": 22097,
+  "location": [
+   107.3,
+   23.1
+  ],
+  "endLocation": null,
+  "xg": null,
+  "card": null,
+  "outcome": null,
+  "importance": 3,
+  "callable": false,
+  "handball": false,
+  "fouledBy": 3090
+ },
+ {
+  "id": "penalty_kick-2-07924",
+  "type": "penalty_kick",
+  "concept": "penalty",
+  "period": 2,
+  "minute": 79,
+  "second": 24,
+  "matchT": 5219.4,
+  "videoT": 339.8,
+  "segmentId": "s25",
+  "team": "FRA",
+  "player": 3009,
+  "location": [
+   108.0,
+   40.0
+  ],
+  "endLocation": [
+   120.0,
+   37.3
+  ],
+  "xg": 0.78,
+  "card": null,
+  "outcome": "Goal",
+  "importance": 3,
+  "callable": true,
+  "callAt": 335.8
+ },
+ {
+  "id": "goal-2-08059",
+  "type": "goal",
+  "concept": "goal",
+  "period": 2,
+  "minute": 80,
+  "second": 59,
+  "matchT": 5314.9,
+  "videoT": 384.6,
+  "segmentId": "s27",
+  "team": "FRA",
+  "player": 3009,
+  "location": [
+   104.8,
+   30.1
+  ],
+  "endLocation": [
+   120.0,
+   41.5
+  ],
+  "xg": 0.1,
+  "card": null,
+  "outcome": "Goal",
+  "importance": 3,
+  "callable": false,
+  "chain": [
+   {
+    "from": [
+     54.6,
+     5.5
+    ],
+    "to": [
+     44.1,
+     23.7
+    ],
+    "pl": 24778,
+    "toPl": 8519
+   },
+   {
+    "from": [
+     84.8,
+     71.2
+    ],
+    "to": [
+     78.8,
+     58.3
+    ],
+    "pl": 8217,
+    "toPl": 3026
+   },
+   {
+    "from": [
+     79.2,
+     54.1
+    ],
+    "to": [
+     93.1,
+     24.1
+    ],
+    "pl": 3026,
+    "toPl": 3009
+   },
+   {
+    "from": [
+     93.1,
+     24.1
+    ],
+    "to": [
+     94.8,
+     36.3
+    ],
+    "pl": 3009,
+    "toPl": 2972
+   },
+   {
+    "from": [
+     94.8,
+     36.3
+    ],
+    "to": [
+     104.8,
+     30.1
+    ],
+    "pl": 2972,
+    "toPl": 3009
+   }
+  ],
+  "assist": 2972
+ },
+ {
+  "id": "card-2-08624",
+  "type": "card",
+  "concept": "yellow_card",
+  "period": 2,
+  "minute": 86,
+  "second": 24,
+  "matchT": 5639.0,
+  "videoT": null,
+  "segmentId": null,
+  "team": "FRA",
+  "player": 2972,
+  "location": [
+   106.6,
+   27.3
+  ],
+  "endLocation": null,
+  "xg": null,
+  "card": "yellow",
+  "outcome": null,
+  "importance": 2,
+  "callable": false,
+  "handball": false,
+  "dive": true,
+  "fouled": null
+ },
+ {
+  "id": "added_time-2-09000",
+  "type": "added_time",
+  "concept": "added_time",
+  "period": 2,
+  "minute": 90,
+  "second": 0,
+  "matchT": 5855.0,
+  "videoT": null,
+  "segmentId": null,
+  "team": null,
+  "player": null,
+  "location": null,
+  "endLocation": null,
+  "xg": null,
+  "card": null,
+  "outcome": null,
+  "importance": 1,
+  "callable": false
+ },
+ {
+  "id": "offside-2-09018",
+  "type": "offside",
+  "concept": "offside",
+  "period": 2,
+  "minute": 90,
+  "second": 18,
+  "matchT": 5873.0,
+  "videoT": null,
+  "segmentId": null,
+  "team": "FRA",
+  "player": 2972,
+  "location": [
+   53.1,
+   35.0
+  ],
+  "endLocation": [
+   83.3,
+   28.8
+  ],
+  "xg": null,
+  "card": null,
+  "outcome": null,
+  "importance": 2,
+  "callable": false,
+  "passer": 8519
+ },
+ {
+  "id": "big_chance-2-09257",
+  "type": "big_chance",
+  "concept": "big_chance",
+  "period": 2,
+  "minute": 92,
+  "second": 57,
+  "matchT": 6032.2,
+  "videoT": 475.8,
+  "segmentId": "s32",
+  "team": "FRA",
+  "player": 3009,
+  "location": [
+   95.9,
+   32.2
+  ],
+  "endLocation": [
+   100.7,
+   33.5
+  ],
+  "xg": 0.03,
+  "card": null,
+  "outcome": "Blocked",
+  "importance": 2,
+  "callable": false,
+  "chain": []
+ },
+ {
+  "id": "advantage-2-09342",
+  "type": "advantage",
+  "concept": "advantage",
+  "period": 2,
+  "minute": 93,
+  "second": 42,
+  "matchT": 6077.0,
+  "videoT": 491.7,
+  "segmentId": "s34",
+  "team": "FRA",
+  "player": 8217,
+  "location": [
+   115.9,
+   15.4
+  ],
+  "endLocation": null,
+  "xg": null,
+  "card": null,
+  "outcome": null,
+  "importance": 1,
+  "callable": false,
+  "fouledBy": 38718
+ },
+ {
+  "id": "big_save-2-09345",
+  "type": "big_save",
+  "concept": "save",
+  "period": 2,
+  "minute": 93,
+  "second": 45,
+  "matchT": 6080.6,
+  "videoT": 494.8,
+  "segmentId": "s34",
+  "team": "FRA",
+  "player": 3026,
+  "location": [
+   108.9,
+   28.5
+  ],
+  "endLocation": [
+   118.0,
+   36.6
+  ],
+  "xg": 0.09,
+  "card": null,
+  "outcome": "Saved",
+  "importance": 2,
+  "callable": false,
+  "chain": [
+   {
+    "from": [
+     91.6,
+     33.7
+    ],
+    "to": [
+     89.3,
+     19.4
+    ],
+    "pl": 10481,
+    "toPl": 24778
+   },
+   {
+    "from": [
+     90.1,
+     18.3
+    ],
+    "to": [
+     98.7,
+     2.9
+    ],
+    "pl": 24778,
+    "toPl": 8217
+   },
+   {
+    "from": [
+     113.6,
+     19.8
+    ],
+    "to": [
+     108.9,
+     28.5
+    ],
+    "pl": 24778,
+    "toPl": 3026
+   }
+  ]
+ },
+ {
+  "id": "card-2-09435",
+  "type": "card",
+  "concept": "yellow_card",
+  "period": 2,
+  "minute": 94,
+  "second": 35,
+  "matchT": 6130.0,
+  "videoT": null,
+  "segmentId": null,
+  "team": "FRA",
+  "player": 3604,
+  "location": null,
+  "endLocation": null,
+  "xg": null,
+  "card": "yellow",
+  "outcome": null,
+  "importance": 2,
+  "callable": false,
+  "handball": false,
+  "dive": false,
+  "fouled": null
+ },
+ {
+  "id": "big_save-2-09637",
+  "type": "big_save",
+  "concept": "save",
+  "period": 2,
+  "minute": 96,
+  "second": 37,
+  "matchT": 6252.7,
+  "videoT": 520.9,
+  "segmentId": "s36",
+  "team": "ARG",
+  "player": 5503,
+  "location": [
+   96.2,
+   40.9
+  ],
+  "endLocation": [
+   117.6,
+   39.3
+  ],
+  "xg": 0.04,
+  "card": null,
+  "outcome": "Saved",
+  "importance": 2,
+  "callable": false,
+  "chain": [
+   {
+    "from": [
+     37.3,
+     50.0
+    ],
+    "to": [
+     47.5,
+     37.0
+    ],
+    "pl": 38718,
+    "toPl": 27886
+   },
+   {
+    "from": [
+     52.0,
+     34.8
+    ],
+    "to": [
+     69.3,
+     12.8
+    ],
+    "pl": 27886,
+    "toPl": 19597
+   },
+   {
+    "from": [
+     70.2,
+     12.8
+    ],
+    "to": [
+     95.4,
+     9.2
+    ],
+    "pl": 19597,
+    "toPl": 29560
+   },
+   {
+    "from": [
+     95.4,
+     8.1
+    ],
+    "to": [
+     89.5,
+     31.0
+    ],
+    "pl": 29560,
+    "toPl": 7797
+   },
+   {
+    "from": [
+     89.5,
+     31.0
+    ],
+    "to": [
+     92.0,
+     54.7
+    ],
+    "pl": 7797,
+    "toPl": 5503
+   }
+  ]
+ },
+ {
+  "id": "card-2-09733",
+  "type": "card",
+  "concept": "yellow_card",
+  "period": 2,
+  "minute": 97,
+  "second": 33,
+  "matchT": 6308.0,
+  "videoT": null,
+  "segmentId": null,
+  "team": "ARG",
+  "player": 19597,
+  "location": [
+   26.3,
+   50.3
+  ],
+  "endLocation": null,
+  "xg": null,
+  "card": "yellow",
+  "outcome": null,
+  "importance": 2,
+  "callable": false,
+  "handball": false,
+  "dive": false,
+  "fouled": 8217
+ },
+ {
+  "id": "extra_time-3-09000",
+  "type": "extra_time",
+  "concept": "extra_time",
+  "period": 3,
+  "minute": 90,
+  "second": 0,
+  "matchT": 6373.0,
+  "videoT": null,
+  "segmentId": null,
+  "team": null,
+  "player": null,
+  "location": null,
+  "endLocation": null,
+  "xg": null,
+  "card": null,
+  "outcome": null,
+  "importance": 3,
+  "callable": false
+ },
+ {
+  "id": "substitution-3-09000",
+  "type": "substitution",
+  "concept": "substitution",
+  "period": 3,
+  "minute": 90,
+  "second": 0,
+  "matchT": 6373.0,
+  "videoT": null,
+  "segmentId": null,
+  "team": "ARG",
+  "player": 29201,
+  "location": null,
+  "endLocation": null,
+  "xg": null,
+  "card": null,
+  "outcome": null,
+  "importance": 1,
+  "callable": false,
+  "on": 28263,
+  "reason": "Tactical"
+ },
+ {
+  "id": "substitution-3-09510",
+  "type": "substitution",
+  "concept": "substitution",
+  "period": 3,
+  "minute": 95,
+  "second": 10,
+  "matchT": 6683.0,
+  "videoT": null,
+  "segmentId": null,
+  "team": "FRA",
+  "player": 3026,
+  "location": null,
+  "endLocation": null,
+  "xg": null,
+  "card": null,
+  "outcome": null,
+  "importance": 1,
+  "callable": false,
+  "on": 11990,
+  "reason": "Tactical"
+ },
+ {
+  "id": "offside-3-09558",
+  "type": "offside",
+  "concept": "offside",
+  "period": 3,
+  "minute": 95,
+  "second": 58,
+  "matchT": 6731.0,
+  "videoT": null,
+  "segmentId": null,
+  "team": "FRA",
+  "player": 3009,
+  "location": [
+   57.2,
+   22.2
+  ],
+  "endLocation": [
+   89.7,
+   19.8
+  ],
+  "xg": null,
+  "card": null,
+  "outcome": null,
+  "importance": 2,
+  "callable": false,
+  "passer": 8519
+ },
+ {
+  "id": "offside-3-10026",
+  "type": "offside",
+  "concept": "offside",
+  "period": 3,
+  "minute": 100,
+  "second": 26,
+  "matchT": 6999.0,
+  "videoT": null,
+  "segmentId": null,
+  "team": "FRA",
+  "player": 5485,
+  "location": [
+   97.4,
+   72.3
+  ],
+  "endLocation": [
+   106.6,
+   40.2
+  ],
+  "xg": null,
+  "card": null,
+  "outcome": null,
+  "importance": 2,
+  "callable": false,
+  "passer": 4445
+ },
+ {
+  "id": "substitution-3-10137",
+  "type": "substitution",
+  "concept": "substitution",
+  "period": 3,
+  "minute": 101,
+  "second": 37,
+  "matchT": 7070.0,
+  "videoT": null,
+  "segmentId": null,
+  "team": "ARG",
+  "player": 7797,
+  "location": null,
+  "endLocation": null,
+  "xg": null,
+  "card": null,
+  "outcome": null,
+  "importance": 1,
+  "callable": false,
+  "on": 16308,
+  "reason": "Tactical"
+ },
+ {
+  "id": "substitution-3-10149",
+  "type": "substitution",
+  "concept": "substitution",
+  "period": 3,
+  "minute": 101,
+  "second": 49,
+  "matchT": 7082.0,
+  "videoT": null,
+  "segmentId": null,
+  "team": "ARG",
+  "player": 29560,
+  "location": null,
+  "endLocation": null,
+  "xg": null,
+  "card": null,
+  "outcome": null,
+  "importance": 1,
+  "callable": false,
+  "on": 11456,
+  "reason": "Tactical"
+ },
+ {
+  "id": "big_chance-3-10428",
+  "type": "big_chance",
+  "concept": "big_chance",
+  "period": 3,
+  "minute": 104,
+  "second": 28,
+  "matchT": 7241.1,
+  "videoT": null,
+  "segmentId": null,
+  "team": "ARG",
+  "player": 11456,
+  "location": [
+   108.8,
+   45.3
+  ],
+  "endLocation": [
+   110.6,
+   44.2
+  ],
+  "xg": 0.23,
+  "card": null,
+  "outcome": "Blocked",
+  "importance": 2,
+  "callable": false,
+  "chain": [
+   {
+    "from": [
+     75.1,
+     23.9
+    ],
+    "to": [
+     81.6,
+     30.5
+    ],
+    "pl": 5507,
+    "toPl": 27886
+   },
+   {
+    "from": [
+     80.9,
+     34.6
+    ],
+    "to": [
+     83.7,
+     44.0
+    ],
+    "pl": 27886,
+    "toPl": 5503
+   },
+   {
+    "from": [
+     86.0,
+     34.4
+    ],
+    "to": [
+     97.0,
+     45.3
+    ],
+    "pl": 5503,
+    "toPl": 27886
+   },
+   {
+    "from": [
+     97.0,
+     45.3
+    ],
+    "to": [
+     101.0,
+     38.2
+    ],
+    "pl": 27886,
+    "toPl": 5503
+   },
+   {
+    "from": [
+     103.4,
+     37.6
+    ],
+    "to": [
+     107.9,
+     47.8
+    ],
+    "pl": 5503,
+    "toPl": 11456
+   }
+  ]
+ },
+ {
+  "id": "added_time-3-10500",
+  "type": "added_time",
+  "concept": "added_time",
+  "period": 3,
+  "minute": 105,
+  "second": 0,
+  "matchT": 7273.0,
+  "videoT": null,
+  "segmentId": null,
+  "team": null,
+  "player": null,
+  "location": null,
+  "endLocation": null,
+  "xg": null,
+  "card": null,
+  "outcome": null,
+  "importance": 1,
+  "callable": false
+ },
+ {
+  "id": "big_chance-3-10541",
+  "type": "big_chance",
+  "concept": "big_chance",
+  "period": 3,
+  "minute": 105,
+  "second": 41,
+  "matchT": 7315.1,
+  "videoT": null,
+  "segmentId": null,
+  "team": "ARG",
+  "player": 11456,
+  "location": [
+   105.1,
+   33.5
+  ],
+  "endLocation": [
+   120.0,
+   34.9
+  ],
+  "xg": 0.14,
+  "card": null,
+  "outcome": "Off T",
+  "importance": 2,
+  "callable": false,
+  "chain": [
+   {
+    "from": [
+     71.5,
+     8.3
+    ],
+    "to": [
+     98.5,
+     32.4
+    ],
+    "pl": 19597,
+    "toPl": 11456
+   }
+  ]
+ },
+ {
+  "id": "big_save-4-10757",
+  "type": "big_save",
+  "concept": "save",
+  "period": 4,
+  "minute": 107,
+  "second": 57,
+  "matchT": 7515.3,
+  "videoT": 547.8,
+  "segmentId": "s38",
+  "team": "ARG",
+  "player": 11456,
+  "location": [
+   114.4,
+   52.0
+  ],
+  "endLocation": [
+   118.7,
+   44.1
+  ],
+  "xg": 0.1,
+  "card": null,
+  "outcome": "Saved",
+  "importance": 2,
+  "callable": false,
+  "chain": [
+   {
+    "from": [
+     43.2,
+     46.2
+    ],
+    "to": [
+     63.1,
+     70.8
+    ],
+    "pl": 16308,
+    "toPl": 28263
+   },
+   {
+    "from": [
+     64.2,
+     74.0
+    ],
+    "to": [
+     94.2,
+     56.4
+    ],
+    "pl": 28263,
+    "toPl": 11456
+   },
+   {
+    "from": [
+     94.2,
+     56.4
+    ],
+    "to": [
+     91.2,
+     58.8
+    ],
+    "pl": 11456,
+    "toPl": 5503
+   },
+   {
+    "from": [
+     91.2,
+     58.8
+    ],
+    "to": [
+     95.4,
+     49.4
+    ],
+    "pl": 5503,
+    "toPl": 38718
+   },
+   {
+    "from": [
+     95.4,
+     49.4
+    ],
+    "to": [
+     109.3,
+     56.9
+    ],
+    "pl": 38718,
+    "toPl": 11456
+   }
+  ]
+ },
+ {
+  "id": "var_check-4-10803",
+  "type": "var_check",
+  "concept": "var",
+  "period": 4,
+  "minute": 108,
+  "second": 3,
+  "matchT": 7522.5,
+  "videoT": 555.9,
+  "segmentId": null,
+  "team": "ARG",
+  "player": 5503,
+  "location": null,
+  "endLocation": null,
+  "xg": null,
+  "card": null,
+  "outcome": "Stands",
+  "importance": 2,
+  "callable": true,
+  "note": "Commentary thinks the offside flag is up. The referee gives the goal.",
+  "callAt": 551.0
+ },
+ {
+  "id": "goal-4-10758",
+  "type": "goal",
+  "concept": "goal",
+  "period": 4,
+  "minute": 107,
+  "second": 58,
+  "matchT": 7523.0,
+  "videoT": 556.2,
+  "segmentId": "s38",
+  "team": "ARG",
+  "player": 5503,
+  "location": [
+   116.6,
+   43.0
+  ],
+  "endLocation": [
+   120.0,
+   40.9
+  ],
+  "xg": 0.49,
+  "card": null,
+  "outcome": "Goal",
+  "importance": 3,
+  "callable": false,
+  "chain": [
+   {
+    "from": [
+     43.2,
+     46.2
+    ],
+    "to": [
+     63.1,
+     70.8
+    ],
+    "pl": 16308,
+    "toPl": 28263
+   },
+   {
+    "from": [
+     64.2,
+     74.0
+    ],
+    "to": [
+     94.2,
+     56.4
+    ],
+    "pl": 28263,
+    "toPl": 11456
+   },
+   {
+    "from": [
+     94.2,
+     56.4
+    ],
+    "to": [
+     91.2,
+     58.8
+    ],
+    "pl": 11456,
+    "toPl": 5503
+   },
+   {
+    "from": [
+     91.2,
+     58.8
+    ],
+    "to": [
+     95.4,
+     49.4
+    ],
+    "pl": 5503,
+    "toPl": 38718
+   },
+   {
+    "from": [
+     95.4,
+     49.4
+    ],
+    "to": [
+     109.3,
+     56.9
+    ],
+    "pl": 38718,
+    "toPl": 11456
+   }
+  ]
+ },
+ {
+  "id": "substitution-4-11228",
+  "type": "substitution",
+  "concept": "substitution",
+  "period": 4,
+  "minute": 112,
+  "second": 28,
+  "matchT": 7786.0,
+  "videoT": null,
+  "segmentId": null,
+  "team": "FRA",
+  "player": 5485,
+  "location": null,
+  "endLocation": null,
+  "xg": null,
+  "card": null,
+  "outcome": null,
+  "importance": 1,
+  "callable": false,
+  "on": 11135,
+  "reason": "Injury"
+ },
+ {
+  "id": "card-4-11327",
+  "type": "card",
+  "concept": "yellow_card",
+  "period": 4,
+  "minute": 113,
+  "second": 27,
+  "matchT": 7845.0,
+  "videoT": null,
+  "segmentId": null,
+  "team": "ARG",
+  "player": 16308,
+  "location": [
+   74.2,
+   14.0
+  ],
+  "endLocation": null,
+  "xg": null,
+  "card": "yellow",
+  "outcome": null,
+  "importance": 2,
+  "callable": false,
+  "handball": false,
+  "dive": false,
+  "fouled": 24778
+ },
+ {
+  "id": "substitution-4-11522",
+  "type": "substitution",
+  "concept": "substitution",
+  "period": 4,
+  "minute": 115,
+  "second": 22,
+  "matchT": 7960.0,
+  "videoT": null,
+  "segmentId": null,
+  "team": "ARG",
+  "player": 27886,
+  "location": null,
+  "endLocation": null,
+  "xg": null,
+  "card": null,
+  "outcome": null,
+  "importance": 1,
+  "callable": false,
+  "on": 7161,
+  "reason": "Tactical"
+ },
+ {
+  "id": "big_chance-4-11538",
+  "type": "big_chance",
+  "concept": "big_chance",
+  "period": 4,
+  "minute": 115,
+  "second": 38,
+  "matchT": 7976.1,
+  "videoT": 615.8,
+  "segmentId": "s41",
+  "team": "FRA",
+  "player": 3009,
+  "location": [
+   101.4,
+   26.6
+  ],
+  "endLocation": [
+   104.5,
+   29.1
+  ],
+  "xg": 0.03,
+  "card": null,
+  "outcome": "Blocked",
+  "importance": 2,
+  "callable": false,
+  "chain": []
+ },
+ {
+  "id": "penalty_awarded-4-11539",
+  "type": "penalty_awarded",
+  "concept": "penalty",
+  "period": 4,
+  "minute": 115,
+  "second": 39,
+  "matchT": 7977.0,
+  "videoT": 615.9,
+  "segmentId": "s41",
+  "team": "FRA",
+  "player": null,
+  "location": [
+   105.2,
+   27.9
+  ],
+  "endLocation": null,
+  "xg": null,
+  "card": null,
+  "outcome": null,
+  "importance": 3,
+  "callable": false,
+  "handball": true,
+  "fouledBy": 28263
+ },
+ {
+  "id": "card-4-11539",
+  "type": "card",
+  "concept": "yellow_card",
+  "period": 4,
+  "minute": 115,
+  "second": 39,
+  "matchT": 7978.5,
+  "videoT": 617.4,
+  "segmentId": "s41",
+  "team": "ARG",
+  "player": 28263,
+  "location": [
+   105.2,
+   27.9
+  ],
+  "endLocation": null,
+  "xg": null,
+  "card": "yellow",
+  "outcome": null,
+  "importance": 2,
+  "callable": false,
+  "handball": true,
+  "dive": false,
+  "fouled": null
+ },
+ {
+  "id": "penalty_kick-4-11705",
+  "type": "penalty_kick",
+  "concept": "penalty",
+  "period": 4,
+  "minute": 117,
+  "second": 5,
+  "matchT": 8063.4,
+  "videoT": 650.3,
+  "segmentId": "s44",
+  "team": "FRA",
+  "player": 3009,
+  "location": [
+   108.0,
+   40.0
+  ],
+  "endLocation": [
+   120.0,
+   36.7
+  ],
+  "xg": 0.78,
+  "card": null,
+  "outcome": "Goal",
+  "importance": 3,
+  "callable": true,
+  "callAt": 646.3
+ },
+ {
+  "id": "added_time-4-12000",
+  "type": "added_time",
+  "concept": "added_time",
+  "period": 4,
+  "minute": 120,
+  "second": 0,
+  "matchT": 8238.0,
+  "videoT": null,
+  "segmentId": null,
+  "team": null,
+  "player": null,
+  "location": null,
+  "endLocation": null,
+  "xg": null,
+  "card": null,
+  "outcome": null,
+  "importance": 1,
+  "callable": false
+ },
+ {
+  "id": "substitution-4-12035",
+  "type": "substitution",
+  "concept": "substitution",
+  "period": 4,
+  "minute": 120,
+  "second": 35,
+  "matchT": 8273.0,
+  "videoT": null,
+  "segmentId": null,
+  "team": "FRA",
+  "player": 4445,
+  "location": null,
+  "endLocation": null,
+  "xg": null,
+  "card": null,
+  "outcome": null,
+  "importance": 1,
+  "callable": false,
+  "on": 7439,
+  "reason": "Tactical"
+ },
+ {
+  "id": "substitution-4-12046",
+  "type": "substitution",
+  "concept": "substitution",
+  "period": 4,
+  "minute": 120,
+  "second": 46,
+  "matchT": 8284.0,
+  "videoT": null,
+  "segmentId": null,
+  "team": "ARG",
+  "player": 5507,
+  "location": null,
+  "endLocation": null,
+  "xg": null,
+  "card": null,
+  "outcome": null,
+  "importance": 1,
+  "callable": false,
+  "on": 5743,
+  "reason": "Tactical"
+ },
+ {
+  "id": "offside-4-12159",
+  "type": "offside",
+  "concept": "offside",
+  "period": 4,
+  "minute": 121,
+  "second": 59,
+  "matchT": 8357.0,
+  "videoT": null,
+  "segmentId": null,
+  "team": "ARG",
+  "player": 11456,
+  "location": [
+   74.1,
+   34.6
+  ],
+  "endLocation": [
+   92.2,
+   29.9
+  ],
+  "xg": null,
+  "card": null,
+  "outcome": null,
+  "importance": 2,
+  "callable": false,
+  "passer": 5503
+ },
+ {
+  "id": "big_save-4-12244",
+  "type": "big_save",
+  "concept": "save",
+  "period": 4,
+  "minute": 122,
+  "second": 44,
+  "matchT": 8402.2,
+  "videoT": null,
+  "segmentId": null,
+  "team": "FRA",
+  "player": 22097,
+  "location": [
+   103.7,
+   45.1
+  ],
+  "endLocation": [
+   109.7,
+   44.1
+  ],
+  "xg": 0.28,
+  "card": null,
+  "outcome": "Saved",
+  "importance": 3,
+  "callable": false,
+  "chain": [
+   {
+    "from": [
+     62.7,
+     42.7
+    ],
+    "to": [
+     103.7,
+     45.1
+    ],
+    "pl": 11135,
+    "toPl": 22097
+   }
+  ]
+ },
+ {
+  "id": "big_chance-4-12259",
+  "type": "big_chance",
+  "concept": "big_chance",
+  "period": 4,
+  "minute": 122,
+  "second": 59,
+  "matchT": 8417.9,
+  "videoT": null,
+  "segmentId": null,
+  "team": "ARG",
+  "player": 11456,
+  "location": [
+   110.8,
+   41.6
+  ],
+  "endLocation": [
+   120.0,
+   46.5
+  ],
+  "xg": 0.11,
+  "card": null,
+  "outcome": "Off T",
+  "importance": 2,
+  "callable": false,
+  "chain": [
+   {
+    "from": [
+     22.5,
+     34.2
+    ],
+    "to": [
+     48.8,
+     47.2
+    ],
+    "pl": 3090,
+    "toPl": 5743
+   },
+   {
+    "from": [
+     44.3,
+     48.3
+    ],
+    "to": [
+     42.8,
+     54.1
+    ],
+    "pl": 5743,
+    "toPl": 38718
+   },
+   {
+    "from": [
+     42.8,
+     54.1
+    ],
+    "to": [
+     58.0,
+     62.4
+    ],
+    "pl": 38718,
+    "toPl": 5503
+   },
+   {
+    "from": [
+     66.8,
+     62.6
+    ],
+    "to": [
+     104.9,
+     62.6
+    ],
+    "pl": 5503,
+    "toPl": 28263
+   },
+   {
+    "from": [
+     109.3,
+     61.6
+    ],
+    "to": [
+     110.8,
+     41.6
+    ],
+    "pl": 28263,
+    "toPl": 11456
+   }
+  ]
+ },
+ {
+  "id": "shootout_kick-5-12013",
+  "type": "shootout_kick",
+  "concept": "shootout",
+  "period": 5,
+  "minute": 120,
+  "second": 13,
+  "matchT": 8499.4,
+  "videoT": null,
+  "segmentId": null,
+  "team": "FRA",
+  "player": 3009,
+  "location": [
+   108.1,
+   40.1
+  ],
+  "endLocation": [
+   120.0,
+   37.6
+  ],
+  "xg": 0.78,
+  "card": null,
+  "outcome": "Goal",
+  "importance": 3,
+  "callable": true,
+  "kickIndex": 1
+ },
+ {
+  "id": "shootout_kick-5-12102",
+  "type": "shootout_kick",
+  "concept": "shootout",
+  "period": 5,
+  "minute": 121,
+  "second": 2,
+  "matchT": 8548.8,
+  "videoT": null,
+  "segmentId": null,
+  "team": "ARG",
+  "player": 5503,
+  "location": [
+   108.1,
+   40.1
+  ],
+  "endLocation": [
+   120.0,
+   38.3
+  ],
+  "xg": 0.78,
+  "card": null,
+  "outcome": "Goal",
+  "importance": 3,
+  "callable": true,
+  "kickIndex": 2
+ },
+ {
+  "id": "shootout_kick-5-12142",
+  "type": "shootout_kick",
+  "concept": "shootout",
+  "period": 5,
+  "minute": 121,
+  "second": 42,
+  "matchT": 8588.4,
+  "videoT": null,
+  "segmentId": null,
+  "team": "FRA",
+  "player": 8217,
+  "location": [
+   108.1,
+   40.1
+  ],
+  "endLocation": [
+   118.8,
+   38.2
+  ],
+  "xg": 0.78,
+  "card": null,
+  "outcome": "Saved",
+  "importance": 3,
+  "callable": true,
+  "kickIndex": 3
+ },
+ {
+  "id": "shootout_kick-5-12227",
+  "type": "shootout_kick",
+  "concept": "shootout",
+  "period": 5,
+  "minute": 122,
+  "second": 27,
+  "matchT": 8633.5,
+  "videoT": null,
+  "segmentId": null,
+  "team": "ARG",
+  "player": 5743,
+  "location": [
+   108.1,
+   40.1
+  ],
+  "endLocation": [
+   120.0,
+   40.4
+  ],
+  "xg": 0.78,
+  "card": null,
+  "outcome": "Goal",
+  "importance": 3,
+  "callable": true,
+  "kickIndex": 4
+ },
+ {
+  "id": "shootout_kick-5-12329",
+  "type": "shootout_kick",
+  "concept": "shootout",
+  "period": 5,
+  "minute": 123,
+  "second": 29,
+  "matchT": 8695.4,
+  "videoT": null,
+  "segmentId": null,
+  "team": "FRA",
+  "player": 10481,
+  "location": [
+   108.1,
+   40.1
+  ],
+  "endLocation": [
+   120.0,
+   35.6
+  ],
+  "xg": 0.78,
+  "card": null,
+  "outcome": "Off T",
+  "importance": 3,
+  "callable": true,
+  "kickIndex": 5
+ },
+ {
+  "id": "shootout_kick-5-12416",
+  "type": "shootout_kick",
+  "concept": "shootout",
+  "period": 5,
+  "minute": 124,
+  "second": 16,
+  "matchT": 8742.6,
+  "videoT": null,
+  "segmentId": null,
+  "team": "ARG",
+  "player": 16308,
+  "location": [
+   108.1,
+   40.1
+  ],
+  "endLocation": [
+   120.0,
+   37.6
+  ],
+  "xg": 0.78,
+  "card": null,
+  "outcome": "Goal",
+  "importance": 3,
+  "callable": true,
+  "kickIndex": 6
+ },
+ {
+  "id": "card-5-12457",
+  "type": "card",
+  "concept": "yellow_card",
+  "period": 5,
+  "minute": 124,
+  "second": 57,
+  "matchT": 8783.0,
+  "videoT": null,
+  "segmentId": null,
+  "team": "ARG",
+  "player": 6909,
+  "location": null,
+  "endLocation": null,
+  "xg": null,
+  "card": "yellow",
+  "outcome": null,
+  "importance": 2,
+  "callable": false,
+  "handball": false,
+  "dive": false,
+  "fouled": null
+ },
+ {
+  "id": "shootout_kick-5-12509",
+  "type": "shootout_kick",
+  "concept": "shootout",
+  "period": 5,
+  "minute": 125,
+  "second": 9,
+  "matchT": 8795.3,
+  "videoT": null,
+  "segmentId": null,
+  "team": "FRA",
+  "player": 22097,
+  "location": [
+   108.1,
+   40.1
+  ],
+  "endLocation": [
+   120.0,
+   39.3
+  ],
+  "xg": 0.78,
+  "card": null,
+  "outcome": "Goal",
+  "importance": 3,
+  "callable": true,
+  "kickIndex": 7
+ },
+ {
+  "id": "shootout_kick-5-12557",
+  "type": "shootout_kick",
+  "concept": "shootout",
+  "period": 5,
+  "minute": 125,
+  "second": 57,
+  "matchT": 8843.5,
+  "videoT": 679.6,
+  "segmentId": "s46",
+  "team": "ARG",
+  "player": 28263,
+  "location": [
+   108.1,
+   40.1
+  ],
+  "endLocation": [
+   120.0,
+   37.9
+  ],
+  "xg": 0.78,
+  "card": null,
+  "outcome": "Goal",
+  "importance": 3,
+  "callable": true,
+  "kickIndex": 8,
+  "callAt": 676.3
+ }
+]

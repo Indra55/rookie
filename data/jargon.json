@@ -1,0 +1,80 @@
+[
+ {
+  "videoT": 50.8,
+  "phrase": "offside",
+  "meaning_rookie": "Too far ahead of the defenders when the pass was played, so the attack is cancelled.",
+  "meaning_hinglish": "Pass ke time defenders se aage nikal gaya tha, toh attack cancel."
+ },
+ {
+  "videoT": 61,
+  "phrase": "nicked",
+  "meaning_rookie": "Quickly stole the ball with a small touch.",
+  "meaning_hinglish": "Chhote se touch se ball chura li."
+ },
+ {
+  "videoT": 68,
+  "phrase": "cutback",
+  "meaning_rookie": "A pass pulled back from near the goal line to a teammate arriving behind.",
+  "meaning_hinglish": "Goal line ke paas se peeche aate teammate ko diya gaya pass."
+ },
+ {
+  "videoT": 74.5,
+  "phrase": "deflection",
+  "meaning_rookie": "The shot hit someone on the way and changed direction.",
+  "meaning_hinglish": "Shot kisi ko lagke direction change kar gaya."
+ },
+ {
+  "videoT": 104,
+  "phrase": "free kick",
+  "meaning_rookie": "After a foul, the team gets to restart without anyone tackling them.",
+  "meaning_hinglish": "Foul ke baad team aaram se ball restart karti hai, koi tackle nahi."
+ },
+ {
+  "videoT": 184,
+  "phrase": "spare man",
+  "meaning_rookie": "The attacker nobody is marking. Find that player and you have a great chance.",
+  "meaning_hinglish": "Woh attacker jisko koi mark nahi kar raha. Usko ball do, mauka pakka."
+ },
+ {
+  "videoT": 262,
+  "phrase": "side netting",
+  "meaning_rookie": "The outside of the net at the side of the goal. Looks close, but it is a miss.",
+  "meaning_hinglish": "Goal ke side wala net, bahar se. Paas lagta hai, par goal nahi."
+ },
+ {
+  "videoT": 303,
+  "phrase": "a tug",
+  "meaning_rookie": "Pulling an opponent back with your hand or arm. It is a foul.",
+  "meaning_hinglish": "Opponent ko haath se peeche kheenchna. Yeh foul hai."
+ },
+ {
+  "videoT": 412,
+  "phrase": "volley",
+  "meaning_rookie": "Hitting the ball before it touches the ground. Hard to control.",
+  "meaning_hinglish": "Ball zameen pe girne se pehle maarna. Control karna mushkil hota hai."
+ },
+ {
+  "videoT": 450,
+  "phrase": "nick it",
+  "meaning_rookie": "Win it by a tiny margin, often late on.",
+  "meaning_hinglish": "Aakhri time pe thode se margin se jeet jaana."
+ },
+ {
+  "videoT": 489,
+  "phrase": "round the back",
+  "meaning_rookie": "Got past the defenders into the space behind them.",
+  "meaning_hinglish": "Defenders ke peeche wali khaali jagah mein ghus gaya."
+ },
+ {
+  "videoT": 497,
+  "phrase": "advantage",
+  "meaning_rookie": "There was a foul, but the ref let play go on because the attack was promising.",
+  "meaning_hinglish": "Foul tha, par ref ne khel chalne diya kyunki attack accha chal raha tha."
+ },
+ {
+  "videoT": 616,
+  "phrase": "handball",
+  "meaning_rookie": "The ball hit a hand or arm in a way that is not allowed.",
+  "meaning_hinglish": "Ball haath ya arm pe lagi, aise jo allowed nahi hai."
+ }
+]

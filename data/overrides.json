@@ -1,0 +1,62 @@
+{
+  "_note": "Hand-edited. Always wins over generated data. videoT: {momentId: seconds}. callAt: {momentId: seconds}. manual: full moment objects (for example a var_check).",
+  "segments": [
+    {
+      "videoStart": 664,
+      "videoEnd": 681,
+      "period": 5,
+      "clockStart": 7542.4,
+      "clockEnd": 7559.4,
+      "kind": "live"
+    },
+    {
+      "videoStart": 681,
+      "videoEnd": 716.1,
+      "period": 5,
+      "clockStart": 7559.4,
+      "clockEnd": 7559.4,
+      "kind": "post"
+    }
+  ],
+  "shootout": [
+    {
+      "videoT": 679.6,
+      "kickIndex": 8
+    }
+  ],
+  "videoT": {},
+  "callAt": {
+    "shootout_kick-5-12557": 676.3,
+    "var_check-4-10803": 551.0
+  },
+  "manual": [
+    {
+      "id": "var_check-4-10803",
+      "type": "var_check",
+      "concept": "var",
+      "period": 4,
+      "minute": 108,
+      "second": 3,
+      "matchT": 7522.5,
+      "videoT": 555.9,
+      "segmentId": null,
+      "team": "ARG",
+      "player": 5503,
+      "location": null,
+      "endLocation": null,
+      "xg": null,
+      "card": null,
+      "outcome": "Stands",
+      "importance": 2,
+      "callable": true,
+      "note": "Commentary thinks the offside flag is up. The referee gives the goal."
+    }
+  ],
+  "_patch_note": "The 108th minute goal is held until TV changes the score, so the offside suspense (and Call it) is not spoiled.",
+  "patch": {
+    "goal-4-10758": {
+      "videoT": 556.2,
+      "matchT": 7523.0
+    }
+  }
+}
