@@ -1,0 +1,19 @@
+{
+ "id": 3869685,
+ "competition": "FIFA World Cup 2022 Final",
+ "date": "2022-12-18",
+ "stadium": "Lusail Stadium",
+ "referee": "Szymon Marciniak",
+ "teams": {
+  "ARG": "Argentina",
+  "FRA": "France"
+ },
+ "periodOffset": {
+  "1": 0.0,
+  "2": 455.0,
+  "3": 973.0,
+  "4": 1038.0,
+  "5": 1286.0,
+  "total": 8845.0
+ }
+}

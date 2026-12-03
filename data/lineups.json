@@ -1,0 +1,317 @@
+[
+{
+"id": 2972,
+"name": "Marcus Thuram",
+"short": "Thuram",
+"number": 26,
+"team": "FRA",
+"position": "Center Forward",
+"starter": false
+},
+{
+"id": 3009,
+"name": "Kylian Mbappé",
+"short": "Mbappé",
+"number": 10,
+"team": "FRA",
+"position": "Left Wing",
+"starter": true
+},
+{
+"id": 3026,
+"name": "Adrien Rabiot",
+"short": "Rabiot",
+"number": 14,
+"team": "FRA",
+"position": "Left Defensive Midfield",
+"starter": true
+},
+{
+"id": 3099,
+"name": "Hugo Lloris",
+"short": "Lloris",
+"number": 1,
+"team": "FRA",
+"position": "Goalkeeper",
+"starter": true
+},
+{
+"id": 3604,
+"name": "Olivier Giroud",
+"short": "Giroud",
+"number": 9,
+"team": "FRA",
+"position": "Center Forward",
+"starter": true
+},
+{
+"id": 4445,
+"name": "Jules Koundé",
+"short": "Koundé",
+"number": 5,
+"team": "FRA",
+"position": "Right Back",
+"starter": true
+},
+{
+"id": 5477,
+"name": "Ousmane Dembélé",
+"short": "Dembélé",
+"number": 11,
+"team": "FRA",
+"position": "Right Wing",
+"starter": true
+},
+{
+"id": 5485,
+"name": "Raphaël Varane",
+"short": "Varane",
+"number": 4,
+"team": "FRA",
+"position": "Right Center Back",
+"starter": true
+},
+{
+"id": 5487,
+"name": "Antoine Griezmann",
+"short": "Griezmann",
+"number": 7,
+"team": "FRA",
+"position": "Center Attacking Midfield",
+"starter": true
+},
+{
+"id": 6704,
+"name": "Theo Hernández",
+"short": "Theo Hernández",
+"number": 22,
+"team": "FRA",
+"position": "Left Back",
+"starter": true
+},
+{
+"id": 7439,
+"name": "Axel Disasi",
+"short": "Disasi",
+"number": 3,
+"team": "FRA",
+"position": "Right Back",
+"starter": false
+},
+{
+"id": 8217,
+"name": "Kingsley Coman",
+"short": "Coman",
+"number": 20,
+"team": "FRA",
+"position": "Center Attacking Midfield",
+"starter": false
+},
+{
+"id": 8519,
+"name": "Dayotchanculle Upamecano",
+"short": "Upamecano",
+"number": 18,
+"team": "FRA",
+"position": "Left Center Back",
+"starter": true
+},
+{
+"id": 10481,
+"name": "Aurélien Tchouaméni",
+"short": "Tchouaméni",
+"number": 8,
+"team": "FRA",
+"position": "Right Defensive Midfield",
+"starter": true
+},
+{
+"id": 11135,
+"name": "Ibrahima Konaté",
+"short": "Konaté",
+"number": 24,
+"team": "FRA",
+"position": "Right Center Back",
+"starter": false
+},
+{
+"id": 11990,
+"name": "Youssouf Fofana",
+"short": "Fofana",
+"number": 13,
+"team": "FRA",
+"position": "Left Defensive Midfield",
+"starter": false
+},
+{
+"id": 22097,
+"name": "Randal Kolo Muani",
+"short": "Kolo Muani",
+"number": 12,
+"team": "FRA",
+"position": "Right Wing",
+"starter": false
+},
+{
+"id": 24778,
+"name": "Eduardo Camavinga",
+"short": "Camavinga",
+"number": 25,
+"team": "FRA",
+"position": "Left Back",
+"starter": false
+},
+{
+"id": 2995,
+"name": "Ángel Di María",
+"short": "Di María",
+"number": 11,
+"team": "ARG",
+"position": "Left Wing",
+"starter": true
+},
+{
+"id": 3090,
+"name": "Nicolás Otamendi",
+"short": "Otamendi",
+"number": 19,
+"team": "ARG",
+"position": "Left Center Back",
+"starter": true
+},
+{
+"id": 5503,
+"name": "Lionel Messi",
+"short": "Messi",
+"number": 10,
+"team": "ARG",
+"position": "Right Wing",
+"starter": true
+},
+{
+"id": 5507,
+"name": "Nicolás Tagliafico",
+"short": "Tagliafico",
+"number": 3,
+"team": "ARG",
+"position": "Left Back",
+"starter": true
+},
+{
+"id": 5743,
+"name": "Paulo Dybala",
+"short": "Dybala",
+"number": 21,
+"team": "ARG",
+"position": "Left Wing Back",
+"starter": false
+},
+{
+"id": 6909,
+"name": "Emiliano Martínez",
+"short": "Emi Martínez",
+"number": 23,
+"team": "ARG",
+"position": "Goalkeeper",
+"starter": true
+},
+{
+"id": 7161,
+"name": "Germán Pezzella",
+"short": "Pezzella",
+"number": 6,
+"team": "ARG",
+"position": "Left Center Midfield",
+"starter": false
+},
+{
+"id": 7797,
+"name": "Rodrigo De Paul",
+"short": "De Paul",
+"number": 7,
+"team": "ARG",
+"position": "Right Center Midfield",
+"starter": true
+},
+{
+"id": 11456,
+"name": "Lautaro Martínez",
+"short": "Lautaro",
+"number": 22,
+"team": "ARG",
+"position": "Center Forward",
+"starter": false
+},
+{
+"id": 16308,
+"name": "Leandro Paredes",
+"short": "Paredes",
+"number": 5,
+"team": "ARG",
+"position": "Right Center Midfield",
+"starter": false
+},
+{
+"id": 19597,
+"name": "Marcos Acuña",
+"short": "Acuña",
+"number": 8,
+"team": "ARG",
+"position": "Left Wing",
+"starter": false
+},
+{
+"id": 20572,
+"name": "Cristian Romero",
+"short": "Romero",
+"number": 13,
+"team": "ARG",
+"position": "Right Center Back",
+"starter": true
+},
+{
+"id": 27886,
+"name": "Alexis Mac Allister",
+"short": "Mac Allister",
+"number": 20,
+"team": "ARG",
+"position": "Left Center Midfield",
+"starter": true
+},
+{
+"id": 28263,
+"name": "Gonzalo Montiel",
+"short": "Montiel",
+"number": 4,
+"team": "ARG",
+"position": "Right Back",
+"starter": false
+},
+{
+"id": 29201,
+"name": "Nahuel Molina",
+"short": "Molina",
+"number": 26,
+"team": "ARG",
+"position": "Right Back",
+"starter": true
+},
+{
+"id": 29560,
+"name": "Julián Álvarez",
+"short": "Álvarez",
+"number": 9,
+"team": "ARG",
+"position": "Center Forward",
+"starter": true
+},
+{
+"id": 38718,
+"name": "Enzo Fernández",
+"short": "Enzo",
+"number": 24,
+"team": "ARG",
+"position": "Center Defensive Midfield",
+"starter": true
+}
+]
