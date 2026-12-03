@@ -1,0 +1,13 @@
+
+/* halftone engine: blurred white picture x soft dot grid, then a hard contrast turns it into dots */
+.ht-wrap { position: relative; overflow: hidden; }
+.ht { position: absolute; inset: 0; overflow: hidden; background: #000; filter: brightness(1.25) contrast(40); }
+.ht-src { position: absolute; inset: 0; filter: blur(var(--blur, 12px)); }
+.ht::after { content: ""; position: absolute; inset: 0; pointer-events: none; mix-blend-mode: multiply;
+  background: radial-gradient(circle, #fff 0%, #000 78%) 0 0 / var(--cell, 10px) var(--cell, 10px); }
+.ht-tint { position: absolute; inset: 0; mix-blend-mode: multiply; pointer-events: none; }
+.spot { position: absolute; aspect-ratio: 1; border-radius: 50%; background: #fff; transform: translate(-50%, -50%); }
+
+.sx .zone-src { position: absolute; inset: 0; background: linear-gradient(90deg, #fff 0%, #888 60%, #333 100%); }
+.sx .goalmouth { position: absolute; left: 50%; top: 42%; width: 62%; height: 44%; transform: translate(-50%, -50%); border: 34px solid #fff; border-bottom: 0; }
+.sx .ht .keeper { position: absolute; left: 50%; top: 50%; width: 9%; height: 30%; transform: translate(-50%, -50%); border-radius: 40px; background: #bbb; }
