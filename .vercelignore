@@ -1,0 +1,6 @@
+wc2022.mp4
+.cache
+.venv
+scripts
+*.mp4
+.env.local
