@@ -91,19 +91,38 @@ export function lines(mx: Match, m: Moment, level: Level, lang: Lang): [string, 
     case "offside": return ai
       ? p([`It looks like ${who === "a player" ? "the attacker" : who} was too far forward when the ball was played.`, "You can't wait behind the defence for a pass, so the attack is stopped."], [`Lagta hai pass ke time ${who === "a player" ? "attacker" : who} zyada aage tha.`, "Defence ke peeche khade hoke pass nahi le sakte, isliye attack ruk gaya."])
       : p([`${who} was too far forward when the ball was played.`, "You can't wait behind the defence for a pass, so the attack is stopped."], [`Pass ke time ${who} zyada aage tha.`, "Defence ke peeche khade hoke pass nahi le sakte, isliye attack ruk gaya."]);
-    case "card":
-      if (m.card === "red" || m.card === "second_yellow") return p([m.card === "second_yellow" ? `A second yellow for ${who}, so he is sent off.` : `${who} is sent off.`, `${t} play the rest of the match with one player fewer.`],
-        [m.card === "second_yellow" ? `${who} ko doosra yellow, toh woh bahar.` : `${who} ko seedha bahar bhej diya.`, `${t} ab baaki match ek player kam ke saath khelegi.`]);
+    case "card": {
+      const why = cardWhy(m.reason, lang) ?? (m.handball ? cardWhy("handball", lang) : null);
+      if (m.card === "red" || m.card === "second_yellow") return p([m.card === "second_yellow" ? `A second yellow for ${who}${why ? `, ${why}` : ""}, so he is sent off.` : `${who} is sent off${why ? ` ${why}` : ""}.`, `${t} play the rest of the match with one player fewer.`],
+        [m.card === "second_yellow" ? `${who} ko doosra yellow${why ? `, ${why}` : ""}, toh woh bahar.` : `${who} ko seedha bahar bhej diya${why ? `, ${why}` : ""}.`, `${t} ab baaki match ek player kam ke saath khelegi.`]);
       return m.dive
         ? p([`The ref says ${who} went down to win a foul that wasn't there.`, "That is called diving. One more yellow and he is off."], [`Ref ke hisaab se ${who} jaan ke gira.`, "Isko diving kehte hain. Ek aur yellow aur bahar."])
-        : p([`${who} is officially warned${m.handball ? " for the handball" : ""}.`, "One more yellow and he is sent off, so he has to be careful now."], [`${who} ko official warning${m.handball ? ", handball ke liye" : ""}.`, "Ek aur yellow aur woh bahar, toh ab sambhal ke."]);
+        : p([`${who} is officially warned${why ? ` ${why}` : ""}.`, "One more yellow and he is sent off, so he has to be careful now."], [`${who} ko official warning${why ? `, ${why}` : ""}.`, "Ek aur yellow aur woh bahar, toh ab sambhal ke."]);
+    }
     case "big_save": return p([seen ?? `${who} shoots and the keeper keeps it out.`, chance(false)], [`${who} ne shot maara, keeper ne rok diya.`, chance(true)]);
     case "big_chance": {
       const how = m.outcome === "Blocked" ? (hi ? "defender ne block kar diya" : "a defender got in the way") : hi ? "goal pe nahi laga" : "it missed the target";
       return p([seen ?? `${who} took the shot, but ${how}.`, chance(false)], [`${who} ne shot liya, par ${how}.`, chance(true)]);
     }
     case "advantage": return p([`${t} were fouled, but they still had a good attack going.`, "So the ref let it run instead of blowing the whistle."], [`${t} pe foul hua, par unka attack accha chal raha tha.`, "Isliye ref ne seeti nahi bajayi."]);
-    case "free_kick": return p([`${t} restart from here after a foul.`, `${opp} must stand at least 9.15 metres away.`], [`Foul ke baad ${t} yahan se restart karegi.`, `${opp} ko 9.15 metre door rehna hoga.`]);
+    case "free_kick": {
+      const dangerous = m.location != null && m.location[0] >= 88;
+      const taker = m.player != null ? who : t;
+      return p(
+        [
+          `${t} win a free kick after a foul outside the box${m.player != null ? `, and ${taker} steps up to take it` : ""}.`,
+          dangerous
+            ? `${opp} must stand 9.15 metres back (often forming a wall) while ${taker} can curl a shot or whip it into the box.`
+            : `Because the foul was outside the penalty area it's a free kick, not a penalty, and ${opp} must stand 9.15 metres away.`,
+        ],
+        [
+          `Box ke bahar foul pe ${t} ko free kick mili${m.player != null ? `, aur ${taker} lene aaya hai` : ""}.`,
+          dangerous
+            ? `${opp} ko 9.15 metre peeche rehna hoga (aksar wall banake) jabki ${taker} seedha shot ya box mein cross daal sakta hai.`
+            : `Foul box ke bahar tha isliye penalty nahi, free kick mili, aur ${opp} ko 9.15 metre door rehna hoga.`,
+        ],
+      );
+    }
     case "handball": return p([`The ball touched ${who}'s hand or arm.`, "The other team gets the ball."], [`Ball ${who} ke haath ya arm pe lagi.`, "Ball doosri team ko."]);
     case "substitution": {
       const on = m.on != null ? short(m.on) : null;
@@ -120,6 +139,23 @@ export function lines(mx: Match, m: Moment, level: Level, lang: Lang): [string, 
       if (m.outcome === "Stands") return p(["Some thought the offside flag was up.", "The ref gave the goal. Every goal is checked by video referees too."], ["Kuch logon ko laga offside ka flag upar hai.", "Ref ne goal diya. Har goal video referee bhi check karte hain."]);
       return p([seen ?? "The video referees are checking a big call.", "They look at goals, penalties, red cards and mistaken identity."], ["Video referees ek bada decision check kar rahe hain.", "Goal, penalty, red card aur galat player, yeh sab check hota hai."]);
   }
+}
+
+/** Why a card was shown, from the data provider's note, in words a new fan gets. Null when unknown. */
+export function cardWhy(reason: string | undefined, lang: Lang): string | null {
+  if (!reason) return null;
+  const r = reason.toLowerCase(), hi = lang === "hi";
+  if (/argu|dissent|protest/.test(r)) return hi ? "ref se behes karne ke liye" : "for arguing with the ref";
+  if (/professional|last man|denying|dogso/.test(r)) return hi ? "goal ka saaf mauka foul se rokne ke liye" : "for a foul that stopped a clear chance to score";
+  if (/time.?wast/.test(r)) return hi ? "time waste karne ke liye" : "for wasting time";
+  if (/handball/.test(r)) return hi ? "handball ke liye" : "for handball";
+  if (/simulat|div/.test(r)) return hi ? "jaan ke girne ke liye" : "for diving";
+  if (/unsport|conduct/.test(r)) return hi ? "galat bartaav ke liye" : "for unsporting behaviour";
+  if (/violent|elbow|head.?butt/.test(r)) return hi ? "violent conduct ke liye" : "for violent conduct";
+  if (/serious|tackle|rough/.test(r)) return hi ? "khatarnak tackle ke liye" : "for a dangerous tackle";
+  if (/foul/.test(r)) return hi ? "foul ke liye" : "for a foul";
+  if (/delay|restart/.test(r)) return hi ? "restart rokne ke liye" : "for delaying the restart";
+  return null;
 }
 
 /** Optional line to say out loud. Only for big moments. */
@@ -150,11 +186,12 @@ export function facts(mx: Match, m: Moment): Record<string, unknown> {
     outcome: m.outcome ?? undefined, xg: m.xg ?? undefined, shot_goes_in_about: m.xg ? oneIn(m.xg) : undefined, card: m.card ?? undefined,
     own_goal: m.ownGoal || undefined,
     assist: n(m.assist), passer: n(m.passer), foul_by: n(m.fouledBy), player_fouled: n(m.fouled), handball: m.handball || undefined, dive: m.dive || undefined,
-    player_on: n(m.on), substitution_reason: m.reason, shootout_kick_number: m.kickIndex, note: m.note, passes_in_move: m.chain?.length || undefined,
+    player_on: n(m.on), substitution_reason: m.type === "substitution" ? m.reason : undefined,
+    card_reason: m.type === "card" ? (cardWhy(m.reason, "en") ?? m.reason) : undefined, shootout_kick_number: m.kickIndex, note: m.note, passes_in_move: m.chain?.length || undefined,
     // The model must hedge these: nobody but an AI watching the video says it happened.
     detected_by_ai_from_video: ai || undefined,
     seen_on_video: ai ? m.desc : undefined,
   }));
 }
-export const SCENE_TYPES = new Set(["offside", "goal", "penalty_awarded", "penalty_kick", "card", "big_chance", "big_save", "shootout_kick", "advantage"]);
-export const explainable = (m: Moment) => m.videoT != null && m.importance >= 2 && SCENE_TYPES.has(m.type);
+export const SCENE_TYPES = new Set(["offside", "goal", "penalty_awarded", "penalty_kick", "card", "big_chance", "big_save", "shootout_kick", "advantage", "free_kick"]);
+export const explainable = (m: Moment) => m.videoT != null && (m.importance >= 2 || m.type === "free_kick") && SCENE_TYPES.has(m.type);

@@ -31,6 +31,16 @@ export function matchToVideo(mx: Match, matchT: number): number | null {
   return null;
 }
 
+/** Where to put the video for a match second: there if the clip shows it, else the next bit of play it does show. */
+export function videoFor(mx: Match, matchT: number): number {
+  const exact = matchToVideo(mx, matchT);
+  if (exact != null) return exact;
+  const live = mx.segments.filter((s) => s.kind === "live");
+  const next = live.find((s) => mx.toMatchT(s.period, s.clockStart) >= matchT);
+  if (next) return next.videoStart;
+  return live.at(-1)?.videoEnd ?? 0;
+}
+
 /** Offset used for periods a match never reached, so no match second can fall in them. */
 export const UNREACHED = 1e7;
 

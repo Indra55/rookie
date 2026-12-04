@@ -1,5 +1,5 @@
 import "server-only";
-import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { createHash } from "node:crypto";
 import { Redis } from "@upstash/redis";
@@ -14,6 +14,8 @@ export interface Store {
   del(key: string): Promise<void>;
   /** Atomic counter with a TTL set on first increment. */
   incr(key: string, ttlSec: number): Promise<number>;
+  /** List unexpired keys starting with `prefix`. */
+  keys(prefix: string): Promise<string[]>;
 }
 
 const url = process.env.KV_REST_API_URL ?? process.env.UPSTASH_REDIS_REST_URL;
@@ -31,6 +33,9 @@ class RedisStore implements Store {
     const n = await this.r.incr(key);
     if (n === 1) await this.r.expire(key, ttlSec);
     return n;
+  }
+  async keys(prefix: string) {
+    return (await this.r.keys(`${prefix}*`)) ?? [];
   }
 }
 
@@ -59,6 +64,29 @@ class FileStore implements Store {
     const cur = (await this.get<number>(key)) ?? 0;
     await this.set(key, cur + 1, cur === 0 ? { ttlSec } : { ttlSec: Math.max(1, Math.round(((this.mem.get(key)?.exp ?? Date.now() + ttlSec * 1000) - Date.now()) / 1000)) });
     return cur + 1;
+  }
+  async keys(prefix: string): Promise<string[]> {
+    const now = Date.now();
+    const out = new Set<string>();
+    try {
+      const files = await readdir(this.dir);
+      await Promise.all(
+        files.filter((f) => f.endsWith(".json")).map(async (f) => {
+          try {
+            const raw = JSON.parse(await readFile(join(this.dir, f), "utf8")) as { key?: string; exp?: number | null };
+            if (typeof raw.key === "string" && raw.key.startsWith(prefix) && (!raw.exp || raw.exp >= now)) {
+              out.add(raw.key);
+            }
+          } catch { /* skip unreadable */ }
+        }),
+      );
+      return [...out];
+    } catch {
+      for (const [k, hit] of this.mem) {
+        if (k.startsWith(prefix) && (!hit.exp || hit.exp >= now)) out.add(k);
+      }
+      return [...out];
+    }
   }
 }
 

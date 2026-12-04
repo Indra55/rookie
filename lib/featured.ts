@@ -5,6 +5,7 @@ import lineups from "@/data/lineups.json";
 import match from "@/data/match.json";
 import moments from "@/data/moments.json";
 import bios from "@/data/players.json";
+import photos from "@/data/photos.json";
 import segments from "@/data/segments.json";
 import series from "@/data/tension.json";
 import { VIDEO } from "@/config/video";
@@ -33,7 +34,8 @@ let cached: MatchBundle | null = null;
 export function featuredBundle(): MatchBundle {
   if (cached) return cached;
   const evs = (events as unknown as Ev[]).map(side);
-  const players = (lineups as unknown as Player[]).map(side);
+  const af = photos.players as Record<string, number>;
+  const players = (lineups as unknown as Player[]).map((p) => ({ ...side(p), af: af[p.id] }));
   const ms = (moments as unknown as Moment[]).map((m) => ({ ...side(m), source: "statsbomb" as const }));
   const shapes: Shape[] = evs
     .filter((e) => (e.k === "Starting XI" || e.k === "Tactical Shift") && e.xi && e.formation)
@@ -47,6 +49,7 @@ export function featuredBundle(): MatchBundle {
       home: { name: "Argentina", code: "ARG", color: "#75aadb", sub: "Messi's team" },
       away: { name: "France", code: "FRA", color: "#5a78ff", sub: "Mbappé's team" },
       competition: "FIFA World Cup 2022", round: "Final", date: match.date,
+      venue: { name: "Lusail Stadium", city: "Lusail, Qatar" }, referee: "Szymon Marciniak (Poland)", fixtureId: photos.fixture,
       format: "knockout", isFinal: true, verified: true, source: "featured",
       sourceUrl: `https://www.youtube.com/watch?v=${VIDEO.youtubeId}`,
       credit: "StatsBomb open data",

@@ -5,8 +5,10 @@ import type { MatchState, MatchTime, Moment, Team } from "./types";
 export const isGoal = (m: Moment) => m.type === "goal" || (m.type === "penalty_kick" && m.outcome === "Goal");
 
 /** Everything that is true at a match second. Pure, so a seek can never leave stale state behind. */
-export function stateAt(mx: Match, now: Pick<MatchTime, "matchT" | "period" | "clock">): MatchState {
-  const past = mx.moments.filter((m) => m.matchT <= now.matchT);
+export function stateAt(mx: Match, now: Pick<MatchTime, "matchT" | "period" | "clock"> & { videoT?: number }): MatchState {
+  const past = mx.moments.filter((m) =>
+    now.videoT != null && m.videoT != null ? m.videoT <= now.videoT : m.matchT <= now.matchT
+  );
   const score: Record<Team, number> = { home: 0, away: 0 }, pens: Record<Team, number> = { home: 0, away: 0 };
   const goals = past.filter(isGoal);
   for (const g of goals) if (g.team) score[g.team]++;

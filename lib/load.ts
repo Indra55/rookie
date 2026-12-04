@@ -37,3 +37,52 @@ export async function saveBundle(b: MatchBundle) {
   await store.set(bundleKey(b.id), b);
   memo.delete(b.id);
 }
+
+export interface IndexedMatchSummary {
+  id: string;
+  href: string;
+  home: { name: string; code: string; color: string };
+  away: { name: string; code: string; color: string };
+  competition: string;
+  round: string;
+  date: string;
+  momentCount: number;
+  durationSec: number;
+  featured: boolean;
+}
+
+const toSummary = (b: MatchBundle, featured: boolean): IndexedMatchSummary => ({
+  id: b.id,
+  href: featured ? "/watch" : `/watch/${b.id}`,
+  home: { name: b.match.home.name, code: b.match.home.code, color: b.match.home.color },
+  away: { name: b.match.away.name, code: b.match.away.code, color: b.match.away.color },
+  competition: b.match.competition ?? "",
+  round: b.match.round ?? "",
+  date: b.match.date ?? "",
+  momentCount: b.moments.length,
+  durationSec: b.video.duration,
+  featured,
+});
+
+/** Lists the featured final plus every currently indexed match in the store (spoiler-free). */
+export async function listIndexedMatches(): Promise<IndexedMatchSummary[]> {
+  const featured = toSummary(featuredBundle(), true);
+  const prefix = `bundle:v${INDEX_VERSION}:`;
+  const keys = await store.keys(prefix);
+  const bundles = await Promise.all(
+    keys.map(async (k) => {
+      const id = k.slice(prefix.length);
+      if (!id || id === "featured") return null;
+      return loadBundle(id).catch(() => null);
+    }),
+  );
+  const seen = new Set<string>(["featured"]);
+  const extras: IndexedMatchSummary[] = [];
+  for (const b of bundles) {
+    if (!b || seen.has(b.id)) continue;
+    seen.add(b.id);
+    extras.push(toSummary(b, false));
+  }
+  extras.sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+  return [featured, ...extras];
+}

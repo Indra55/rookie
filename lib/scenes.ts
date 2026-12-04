@@ -112,6 +112,12 @@ function realScene(mx: Match, m: Moment): Body | null {
       foulElements(mx, m, m.location, E, facts, true);
       break;
     }
+    case "free_kick": {
+      if (!m.location) return null;
+      crowd();
+      freeKickElements(mx, m, m.location, m.endLocation, E, facts, true);
+      break;
+    }
     case "penalty_kick": case "shootout_kick": penaltyElements(m, E); break;
     default: return null;
   }
@@ -142,6 +148,41 @@ function penaltyElements(m: Moment, E: Scene["elements"]) {
   E.shot = { kind: "arrow", from: PEN_SPOT, to: m.endLocation ?? [120, m.outcome === "Goal" ? 37.5 : 33], desc: `the kick (${m.outcome ?? "taken"})` };
   E.goalmouth = { kind: "goalmouth", at: m.endLocation ?? [120, m.outcome === "Goal" ? 37.5 : 33], desc: "where the ball went" };
   E.odds = { kind: "meter", value: 0.78, label: "About 8 in 10 go in", tone: "xg", desc: "penalties go in about 8 times out of 10" };
+}
+
+function freeKickElements(mx: Match, m: Moment, at: XY, endAt: XY | null | undefined, E: Scene["elements"], facts: Scene["facts"], real: boolean) {
+  const short = mx.short;
+  const toGoal = [120 - at[0], 40 - at[1]] as const;
+  const distUnits = Math.hypot(toGoal[0], toGoal[1]) || 1;
+  // 9.15 metres = ~10.46 StatsBomb units along the line toward goal
+  const step = Math.min(10.5, distUnits * 0.55);
+  const ux = toGoal[0] / distUnits, uy = toGoal[1] / distUnits;
+  const wx = at[0] + ux * step, wy = at[1] + uy * step;
+  // Perpendicular vector for a 3-player defensive wall
+  const px = -uy, py = ux;
+
+  E.foul_spot = { kind: "ring", at, label: "Free kick", desc: "where the foul happened, outside the penalty area" };
+  E.box = { kind: "zone", box: "penalty_area", inside: false, desc: "the penalty area: the foul is outside it, so it is a free kick and not a penalty" };
+  E.taker = { kind: "dot", at, side: "att", label: m.player != null ? short(m.player) : "Taker", pl: m.player ?? undefined, desc: m.player != null ? `${short(m.player)}, who takes the free kick` : "the player taking the free kick" };
+  if (!E.defenders) {
+    E.defenders = {
+      kind: "players",
+      side: "def",
+      dots: [
+        { at: clampXY([wx - px * 2.2, wy - py * 2.2]), side: "def" },
+        { at: clampXY([wx, wy]), side: "def" },
+        { at: clampXY([wx + px * 2.2, wy + py * 2.2]), side: "def" },
+        { at: [118.5, 40], side: "def", gk: true },
+      ],
+      desc: "defenders standing 9.15 metres away (often forming a wall) and the keeper",
+    };
+  }
+  E.wall_line = { kind: "ring", at: clampXY([wx, wy]), label: "9.15 m away", desc: "the 9.15-metre distance defenders must keep before the kick is taken" };
+  const target = clampXY(endAt ?? [115, 40]);
+  E.kick = { kind: "arrow", from: at, to: target, dashed: target[0] < 119, desc: target[0] >= 119 ? "the free kick aimed straight at goal" : "the free kick whipped into the danger area for teammates" };
+  facts.inside_box = "no";
+  facts.required_defender_distance = "9.15 metres";
+  if (real) facts.distance_m = Math.round(distUnits * M);
 }
 
 /**
@@ -188,6 +229,12 @@ function drawnScene(mx: Match, m: Moment, quality: PositionsQuality): Body | nul
       E.attackers = { kind: "players", side: "att", desc: `${teamName(m.type === "card" ? (m.team ? mx.other(m.team) : null) : m.team)} players near the foul`, dots: [{ at: [at[0] - 6, at[1] + 7], side: "att" }] };
       E.defenders = { kind: "players", side: "def", desc: "the defending team", dots: [{ at: [at[0] + 3, at[1] - 5], side: "def" }, { at: [at[0] + 6, at[1] + 6], side: "def" }] };
       foulElements(mx, m, at, E, facts, false);
+      break;
+    }
+    case "free_kick": {
+      const at = clampXY(P.ball ?? P.attacker ?? [96, 26]);
+      E.attackers = { kind: "players", side: "att", desc: `${teamName(m.team)} teammates waiting in the box`, dots: [{ at: [108, 34], side: "att" }, { at: [110, 46], side: "att" }] };
+      freeKickElements(mx, m, at, m.endLocation, E, facts, false);
       break;
     }
     case "penalty_kick": case "shootout_kick": penaltyElements(m, E); delete facts.positions; break;
@@ -253,6 +300,38 @@ export function templateScript(mx: Match, m: Moment, s: Scene, level: Level, lan
       // drawn scenes are thin, so they always get a third beat; real scenes stay as they were
       if (s.quality !== "real" && steps.length < 3) steps.push(st(red ? T("Once sent off, a player can't be replaced.", "Bahar gaya player replace nahi hota.") : T("The ref decides how serious a foul is.", "Foul kitna serious hai, ref decide karta hai."), [], null));
       takeaway = m.type === "penalty_awarded" ? T("Defenders who foul inside their own box give away a penalty.", "Apne box mein foul matlab penalty.") : m.type === "card" ? (red ? T("Red means off, and the team is a player down.", "Red matlab bahar, team ek player kam.") : T("Yellow is a warning, a second one means off.", "Yellow warning hai, doosra matlab bahar.")) : T("Advantage means the ref lets play on to help the fouled team.", "Advantage matlab ref fouled team ke fayde ke liye khel chalne deta hai.");
+      break;
+    }
+    case "free_kick": {
+      const taker = m.player != null ? short(m.player) : T("the taker", "taker");
+      const Taker = taker.charAt(0).toUpperCase() + taker.slice(1);
+      const dist = s.facts.distance_m;
+      title = T("How a free kick works", "Free kick kaise kaam karta hai");
+      steps = [
+        st(
+          typeof dist === "number"
+            ? T(`The foul happened here, ${dist} metres from goal, so ${taker} gets a free restart.`, `Foul yahan hua, goal se ${dist} metre door, toh ${taker} ko free restart mila.`)
+            : T(`A foul happened here, so ${taker} gets an uncontested restart from this spot.`, `Yahan foul hua, toh ${taker} ko is jagah se free kick mili.`),
+          ["foul_spot", "taker", "attackers"],
+          "taker",
+        ),
+        st(
+          T("It is outside the penalty box. Inside would be a penalty; outside means a free kick.", "Yeh penalty box ke bahar hai. Andar hota toh penalty milti, bahar hai toh free kick."),
+          ["box"],
+          "box",
+        ),
+        st(
+          T("Defenders must stand 9.15 metres back, often lining up in a wall to block a direct shot.", "Defenders ko 9.15 metre peeche khada rehna hota hai, aksar wall banake shot rokne ke liye."),
+          ["defenders", "wall_line"],
+          "wall_line",
+        ),
+        st(
+          T(`${Taker} can either curl a shot straight at goal or whip the ball into the box for teammates.`, `${Taker} seedha goal pe shot maar sakta hai ya teammates ke liye box mein ball daal sakta hai.`),
+          ["kick"],
+          "kick",
+        ),
+      ];
+      takeaway = T("A foul outside the box gives a free kick, with opponents pushed 9.15 metres back.", "Box ke bahar foul matlab free kick, aur opponents 9.15 metre peeche.");
       break;
     }
     case "penalty_kick": case "shootout_kick": {

@@ -1,6 +1,7 @@
 "use client";
 import { useSyncExternalStore } from "react";
 import type { ConceptId } from "@/config/concepts";
+import type { Tongue } from "./tongues";
 import type { Lang, Level, Prefs, Support } from "./types";
 
 export interface Known { count: number; at: number; matchT: number }
@@ -10,7 +11,9 @@ export interface Call { momentId: string; pick: string; right: boolean; bundleId
  * so it lives in `support` by bundle id.
  */
 export interface Profile {
-  ready: boolean; prefs: { level: Level; lang: Lang }; support: Record<string, Support>;
+  ready: boolean; prefs: { level: Level; lang: Lang; tongue?: Tongue }; support: Record<string, Support>;
+  /** Stadium sounds and celebrations, and Rookie reading each big moment out. */
+  sound?: boolean; commentary?: boolean;
   known: Partial<Record<ConceptId, Known>>; calls: Call[]; muted: boolean;
 }
 
@@ -25,7 +28,7 @@ function migrate(raw: Record<string, unknown>): Profile {
   const old = (p.prefs as Partial<Prefs>).team as string | undefined;
   const support = { ...(p.support ?? {}) };
   if (old && !("featured" in support)) support.featured = old === "ARG" ? "home" : old === "FRA" ? "away" : "NEU";
-  return { ...p, prefs: { level: p.prefs.level ?? "new", lang: p.prefs.lang ?? "en" }, support, calls: (p.calls ?? []).map((c) => ({ bundleId: "featured", ...c })) };
+  return { ...p, prefs: { level: p.prefs.level ?? "new", lang: p.prefs.lang ?? "en", tongue: (p.prefs as Profile["prefs"]).tongue }, support, calls: (p.calls ?? []).map((c) => ({ bundleId: "featured", ...c })) };
 }
 
 function load() {
@@ -45,10 +48,12 @@ export function useProfile(): Profile {
 export const prefsFor = (p: Profile, bundleId: string): Prefs => ({ ...p.prefs, team: p.support[bundleId] ?? "NEU" });
 export const setPrefs = (prefs: Partial<Prefs>, bundleId?: string) => update((p) => ({
   ...p, ready: true,
-  prefs: { level: prefs.level ?? p.prefs.level, lang: prefs.lang ?? p.prefs.lang },
+  prefs: { level: prefs.level ?? p.prefs.level, lang: prefs.lang ?? p.prefs.lang, tongue: "tongue" in prefs ? prefs.tongue : p.prefs.tongue },
   support: bundleId && prefs.team ? { ...p.support, [bundleId]: prefs.team } : bundleId && !(bundleId in p.support) ? { ...p.support, [bundleId]: "NEU" } : p.support,
 }));
 export const setMuted = (muted: boolean) => update((p) => ({ ...p, muted }));
+export const setSound = (sound: boolean) => update((p) => ({ ...p, sound }));
+export const setCommentary = (commentary: boolean) => update((p) => ({ ...p, commentary }));
 /** Returns true the first time a concept is learned. */
 export function learn(c: ConceptId, matchT: number): boolean {
   const first = !cur.known[c];

@@ -32,12 +32,22 @@ export interface MatchBundle {
 
 export type MatchFormat = "league" | "knockout" | "knockout_two_legs" | "unknown";
 
+/** How a kit's colours are laid out, for the banner a club gets where a country gets its flag. */
+export const KIT_PATTERNS = ["solid", "stripes", "hoops", "halves", "sash", "band", "hband", "diagonal"] as const;
+export type KitPattern = (typeof KIT_PATTERNS)[number];
+/** A kit: 1 to 3 hex colours, main colour first, and how they are laid out. */
+export interface Kit { colors: string[]; pattern: KitPattern }
+
 export interface TeamInfo {
   name: string;
   /** Three-letter code for tight spaces. */
   code: string;
   /** Kit colour, as hex. */
   color: string;
+  /** The whole kit, when the indexer could see it. Clubs without a flag are drawn from it. */
+  kit?: Kit;
+  /** Crest image URL (API-Football), when the match was found there. Otherwise /api/crest looks it up by name. */
+  crest?: string;
   /** Short line under the team on the setup screen. */
   sub?: string;
 }
@@ -48,6 +58,11 @@ export interface MatchInfo {
   competition?: string;
   round?: string;
   date?: string;
+  /** Stadium and city, when the data provider has them. */
+  venue?: { name: string; city?: string };
+  referee?: string;
+  /** API-Football fixture id, when the match was found there. */
+  fixtureId?: number;
   format: MatchFormat;
   /** True when a final in the round name makes "win the trophy" wording right. */
   isFinal: boolean;

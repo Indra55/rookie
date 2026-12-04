@@ -35,7 +35,11 @@ export interface Segment {
   id: string; kind: "live" | "replay" | "intro" | "post"; period: number;
   videoStart: number; videoEnd: number; clockStart: number; clockEnd: number;
 }
-export interface Player { id: number; name: string; short: string; number: number; team: Team; position: string; starter: boolean }
+export interface Player {
+  id: number; name: string; short: string; number: number; team: Team; position: string; starter: boolean;
+  /** API-Football player id, for the photo and the season card. Indexed matches use it as `id` already. */
+  af?: number;
+}
 export interface Frame { at: XY; side: "att" | "def"; gk?: boolean; actor?: boolean; pl?: number }
 /** A trimmed StatsBomb event. Featured match only. */
 export interface Ev {
@@ -44,7 +48,8 @@ export interface Ev {
   formation?: string; xi?: { pl: number; pos: string }[]; id?: string;
 }
 export interface MatchTime { videoT: number; matchT: number; period: number; clock: number; kind: Segment["kind"] }
-export interface Prefs { team: Support; level: Level; lang: Lang }
+/** `tongue`: an Indian language everything is translated into and spoken in, through Sarvam. Text is then written in English first. */
+export interface Prefs { team: Support; level: Level; lang: Lang; tongue?: import("./tongues").Tongue; /** First name, from the name card. */ name?: string }
 export interface MatchState {
   matchT: number; period: number; clock: number; score: Record<Team, number>; pens: Record<Team, number>;
   kicks: { team: Team; player: number; scored: boolean }[];
