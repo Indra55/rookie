@@ -24,10 +24,30 @@
       "kickIndex": 8
     }
   ],
-  "videoT": {},
+  "videoT": {
+    "offside-1-00228": 49.5,
+    "big_chance-1-00736": 73.8,
+    "free_kick-1-01901": 119.5,
+    "penalty_awarded-1-02053": 144.8,
+    "penalty_kick-1-02224": 158.5,
+    "goal-1-03522": 185.6,
+    "big_save-2-04849": 237.8,
+    "big_save-2-05821": 255.5,
+    "penalty_awarded-2-07813": 298.4,
+    "goal-2-08059": 384.8,
+    "advantage-2-09342": 492.0,
+    "big_save-2-09345": 497.0,
+    "big_save-2-09637": 521.5,
+    "penalty_awarded-4-11539": 618.5,
+    "card-4-11539": 620.0,
+    "penalty_kick-4-11705": 648.5
+  },
   "callAt": {
-    "shootout_kick-5-12557": 676.3,
-    "var_check-4-10803": 551.0
+    "penalty_kick-1-02224": 155.0,
+    "penalty_kick-2-07924": 336.3,
+    "var_check-4-10803": 551.0,
+    "penalty_kick-4-11705": 645.5,
+    "shootout_kick-5-12557": 676.5
   },
   "manual": [
     {
