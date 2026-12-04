@@ -2,6 +2,7 @@
 import { AnimatePresence, motion } from "motion/react";
 import { MOOD_LABEL, whyTemplate, type Mood, type MoodId } from "@/lib/mood";
 import { useAiText } from "@/lib/useLine";
+import { useTr } from "@/lib/voice";
 import { useMatch } from "@/lib/useMatch";
 import type { Prefs } from "@/lib/types";
 import { DotMeter, HT, Spot } from "./Halftone";
@@ -31,10 +32,11 @@ export function MoodPicture({ mood, className = "", cell = 7 }: { mood: MoodId; 
 export function RoomMeter({ mood, prefs, compact }: { mood: Mood; prefs: Prefs; compact?: boolean }) {
   const mx = useMatch();
   const fallback = whyTemplate(mx, mood.cause, prefs.team, prefs.lang);
-  const { text } = useAiText("/api/room", mood.cause ? { bundleId: mx.id, momentId: mood.cause.id, team: prefs.team, lang: prefs.lang } : null, fallback, "why");
+  const { text: why } = useAiText("/api/room", mood.cause ? { bundleId: mx.id, momentId: mood.cause.id, team: prefs.team, lang: prefs.lang } : null, fallback, "why");
   const level = Math.max(1, Math.round(mood.intensity * 10));
+  const text = useTr(why, prefs.tongue), label = useTr(MOOD_LABEL[mood.mood][prefs.lang], prefs.tongue);
   return (
-    <section aria-label="Room meter" className={`flex gap-3.5 border-b hair ${compact ? "pb-3" : "pb-4"}`}>
+    <section aria-label="Room meter" className="flex gap-3.5">
       <div className={`relative shrink-0 overflow-hidden rounded-lg bg-black ${compact ? "size-16" : "size-[88px]"}`}>
         <AnimatePresence initial={false}>
           <motion.div key={mood.mood} className="absolute inset-0" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.6 }}>
@@ -49,7 +51,7 @@ export function RoomMeter({ mood, prefs, compact }: { mood: Mood; prefs: Prefs; 
         </div>
         <motion.p key={mood.mood} initial={{ y: 6, opacity: 0 }} animate={{ y: 0, opacity: 1 }}
           className={`display font-extrabold leading-none ${compact ? "text-[34px]" : "text-[44px]"}`}>
-          {MOOD_LABEL[mood.mood][prefs.lang]}
+          {label}
         </motion.p>
         <p className="serif mt-1.5 text-[15.5px] leading-snug text-chalk/90">{text}</p>
       </div>

@@ -1,6 +1,8 @@
 "use client";
 import { motion } from "motion/react";
 import type { MatchInfo } from "@/lib/bundle";
+import { TONGUES } from "@/lib/tongues";
+import { useSarvam } from "@/lib/voice";
 import type { Lang, Level, Prefs, Support } from "@/lib/types";
 
 /** Supporting: the match's two teams plus Neutral. */
@@ -22,6 +24,8 @@ const LANGS: { id: Lang; label: string; sub: string }[] = [
 /** `match` absent (the landing page): only level and language, since support is chosen per match. */
 export function Setup({ prefs, onChange, match, compact = false }: { prefs: Prefs; onChange: (p: Partial<Prefs>) => void; match?: Pick<MatchInfo, "home" | "away">; compact?: boolean }) {
   const n = match ? 1 : 0;
+  // Indian languages need Sarvam for translation and voice: only offered when it is switched on
+  const indic = useSarvam();
   return (
     <div className={compact ? "space-y-4" : "space-y-6"}>
       {match && (
@@ -33,7 +37,8 @@ export function Setup({ prefs, onChange, match, compact = false }: { prefs: Pref
         {LEVELS.map((l) => <Choice key={l.id} on={prefs.level === l.id} onClick={() => onChange({ level: l.id })} label={l.label} sub={l.sub} />)}
       </Group>
       <Group n={n + 2} title="Language" compact={compact}>
-        {LANGS.map((l) => <Choice key={l.id} on={prefs.lang === l.id} onClick={() => onChange({ lang: l.id })} label={l.label} sub={l.sub} />)}
+        {LANGS.map((l) => <Choice key={l.id} on={prefs.lang === l.id && !prefs.tongue} onClick={() => onChange({ lang: l.id, tongue: undefined })} label={l.label} sub={l.sub} />)}
+        {indic && TONGUES.map((t) => <Choice key={t.code} on={prefs.tongue === t.code} onClick={() => onChange({ lang: "en", tongue: t.code })} label={t.name} sub={`${t.en} · read and spoken`} />)}
       </Group>
     </div>
   );
