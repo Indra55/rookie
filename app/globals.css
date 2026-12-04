@@ -69,6 +69,35 @@ body { background: #000; color: var(--color-chalk); font-family: var(--font-sans
 .ht-ball { position: absolute; left: 10%; top: 10%; width: 80%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff 0%, #fff 20%, #555 62%, #000 76%); }
 }
 
+/* ---------- Landing page ---------- */
+@layer components {
+/* a dot screen for backgrounds, same language as the halftone engine */
+.dot-field { background: radial-gradient(circle, #ffffff1f 1px, transparent 1.6px) 0 0 / 14px 14px; }
+.dot-fade { -webkit-mask: radial-gradient(ellipse 70% 60% at 50% 40%, #000 30%, transparent 75%); mask: radial-gradient(ellipse 70% 60% at 50% 40%, #000 30%, transparent 75%); }
+/* scrolling ticker */
+.marquee { display: flex; width: max-content; animation: marquee var(--speed, 38s) linear infinite; }
+.marquee-wrap:hover .marquee { animation-play-state: paused; }
+@keyframes marquee { to { transform: translateX(-50%); } }
+/* floodlight glow made of dots that breathe */
+.flood { animation: flood 5s ease-in-out infinite; }
+@keyframes flood { 0%, 100% { opacity: .9 } 50% { opacity: .55 } }
+/* a ticket: notches cut out on both long edges at the perforation */
+.ticket { --notch: 14px; --at: 64%;
+  -webkit-mask: radial-gradient(circle at var(--at) 0, transparent var(--notch), #000 calc(var(--notch) + .5px)) top / 100% 51% no-repeat,
+                radial-gradient(circle at var(--at) 100%, transparent var(--notch), #000 calc(var(--notch) + .5px)) bottom / 100% 51% no-repeat;
+          mask: radial-gradient(circle at var(--at) 0, transparent var(--notch), #000 calc(var(--notch) + .5px)) top / 100% 51% no-repeat,
+                radial-gradient(circle at var(--at) 100%, transparent var(--notch), #000 calc(var(--notch) + .5px)) bottom / 100% 51% no-repeat; }
+@media (max-width: 1023px) { .ticket { -webkit-mask: none; mask: none; } }
+.perf { background: radial-gradient(circle, var(--color-line) 1.5px, transparent 2px) 0 0 / 100% 10px repeat-y; }
+/* a blinking caret for the typed explanation */
+.caret::after { content: ""; display: inline-block; width: .5ch; height: 1em; margin-left: 2px; vertical-align: -2px; background: var(--color-heat); animation: caret 1s steps(2) infinite; }
+@keyframes caret { 50% { opacity: 0 } }
+/* stripes mown into the grass */
+.mown { background: repeating-linear-gradient(90deg, #ffffff05 0 60px, transparent 60px 120px); }
+/* outlined giant type */
+.outline-text { color: transparent; -webkit-text-stroke: 1px #ffffff2a; }
+}
+
 :focus-visible { outline: 2px solid var(--color-chalk); outline-offset: 2px; border-radius: 6px; }
 button { cursor: pointer; }
 ::selection { background: var(--color-chalk); color: #000; }

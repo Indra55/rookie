@@ -87,10 +87,10 @@ export function IndexBox() {
           className="h-12 min-w-0 flex-1 rounded-full border hair bg-white/[.04] px-5 text-[15px] text-chalk placeholder:text-mist/70 focus:border-white/40 focus:outline-none disabled:opacity-60" />
         <button type="submit" disabled={busy || !url.trim()}
           className="inline-flex h-12 shrink-0 items-center justify-center rounded-full bg-chalk px-6 text-base font-semibold text-black transition hover:bg-white disabled:cursor-not-allowed disabled:opacity-40">
-          {phase.kind === "starting" ? "Checking…" : "Index it"}
+          {phase.kind === "starting" ? "Checking…" : "Get it ready"}
         </button>
       </form>
-      <p className="mt-2 text-xs text-mist">Any public football highlight, up to 15 minutes. Official league or broadcaster channels work best.</p>
+      <p className="mt-2 text-xs text-mist">Any public football highlight, up to 15 minutes. Takes about a minute the first time.</p>
 
       {phase.kind === "running" && (
         <div className="mt-5" aria-live="polite">
