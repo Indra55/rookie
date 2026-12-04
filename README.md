@@ -4,7 +4,7 @@
 
 Real-time AI match companion for fans new to football. Deterministic match telemetry drives the clock, rules, stakes, mood, and approximate Dream11 fantasy points; LLMs only phrase what happened in English, Hinglish, or 10 Indian languages, with zero spoilers.
 
-![Rookie live watch interface at 81' ARG 2-2 FRA](docs/screenshots/watch.png)
+https://github.com/user-attachments/assets/a45fdd1c-ef91-44c9-bd6d-cf31a3abffa3
 
 ## Engineering Invariants
 
@@ -14,6 +14,12 @@ Real-time AI match companion for fans new to football. Deterministic match telem
 - **Live-feed ready**: The UI depends only on a two-method `DataSource` interface (`subscribe`, `now`). Replacing `HighlightSource` with Opta, StatsBomb Live, or an internal Dream11 socket requires zero UI or API changes.
 
 ## Product Walkthrough
+
+### Live Match Companion (`81' ARG 2-2 FRA`)
+
+Real-time score, Room Meter, Stakes, tension scrubber, momentum bar, moment feed with approximate Dream11 points, and "In the room" lines synced to playback.
+
+![Rookie live watch interface at 81' ARG 2-2 FRA](docs/screenshots/watch.png)
 
 ### StatsBomb 360 Telestrator (`Explain it`)
 
