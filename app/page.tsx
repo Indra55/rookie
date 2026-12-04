@@ -1,50 +1,55 @@
 "use client";
 import Link from "next/link";
 import { motion } from "motion/react";
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { HT } from "@/components/Halftone";
 import { IndexBox } from "@/components/IndexBox";
 import { Setup } from "@/components/Setup";
 import { Features } from "@/components/landing/Features";
+import { Footer, StadiumCta } from "@/components/landing/Footer";
 import { Hero } from "@/components/landing/Hero";
+import { HowItWorks } from "@/components/landing/HowItWorks";
+import { PenaltyGame } from "@/components/landing/PenaltyGame";
+import { Sticker } from "@/components/landing/Sticker";
+import { Ticker } from "@/components/landing/Ticker";
+import { WatchModal } from "@/components/landing/WatchModal";
 import { setPrefs, useProfile } from "@/lib/learn";
 import { useSarvam } from "@/lib/voice";
 
 const rise = { initial: { opacity: 0, y: 24 }, whileInView: { opacity: 1, y: 0 }, viewport: { once: true, margin: "-80px" }, transition: { duration: 0.6 } };
 
-const JARGON = ["Offside", "VAR", "Extra time", "Penalty shootout", "xG", "Added time", "Handball", "Advantage", "Red card", "Free kick", "Big chance", "Yellow card"];
 
 export default function Landing() {
   const { prefs } = useProfile();
   const indic = useSarvam();
+  const [watchMenu, setWatchMenu] = useState<{ open: boolean; focusUpload: boolean }>({ open: false, focusUpload: false });
+
+  const openWatchMenu = (focusUpload = false) => setWatchMenu({ open: true, focusUpload });
+  const closeWatchMenu = () => setWatchMenu((s) => ({ ...s, open: false }));
 
   return (
     <div className="overflow-x-clip">
-      <Nav />
+      <Nav onWatchNow={() => openWatchMenu(false)} />
 
-      <Hero />
+      <Hero onBringMatch={() => openWatchMenu(true)} />
 
-      {/* ---------- TICKER ---------- */}
-      <section aria-label="Words Rookie explains" className="marquee-wrap relative border-y hair bg-chalk py-4 text-black">
-        <div className="marquee" style={{ ["--speed" as string]: "45s" }}>
-          {[0, 1].map((k) => (
-            <div key={k} className="flex shrink-0 items-center" aria-hidden={k === 1}>
-              {JARGON.map((w) => (
-                <span key={w} className="display flex items-center gap-6 px-6 text-3xl font-black uppercase sm:text-4xl">
-                  {w}?<i className="block size-2.5 rounded-full bg-black" />
-                </span>
-              ))}
-            </div>
-          ))}
-        </div>
-      </section>
+      <Ticker />
 
       {/* ---------- THE PROBLEM ---------- */}
       <section className="mx-auto max-w-7xl px-5 py-24 sm:px-8 lg:py-32">
-        <motion.div {...rise} className="max-w-3xl">
-          <p className="label">Sound familiar?</p>
-          <h2 className="display mt-3 text-5xl font-black uppercase leading-[.9] sm:text-7xl">The whole room knows something you don't.</h2>
-        </motion.div>
+        <div className="flex items-end justify-between gap-6">
+          <motion.div {...rise} className="max-w-3xl">
+            <p className="label text-heat">Sound familiar?</p>
+            <h2 className="display mt-3 text-5xl font-black uppercase leading-[.9] sm:text-7xl">The whole room knows something you don&apos;t.</h2>
+          </motion.div>
+          <Sticker
+            src="/stickers/siuuu.png"
+            size={96}
+            rotate={-8}
+            delay={0.15}
+            className="hidden shrink-0 md:block"
+          />
+        </div>
         <div className="mt-12 grid gap-4 md:grid-cols-3">
           {[
             { q: "Everyone jumps up. You jump up a second later.", a: "You can tell something big happened. You just have no idea what.", big: "?!" },
@@ -65,31 +70,7 @@ export default function Landing() {
       </section>
 
       {/* ---------- HOW IT WORKS ---------- */}
-      <section id="how" className="relative scroll-mt-20 border-y hair bg-turf">
-        <div className="mown absolute inset-0" aria-hidden />
-        <div className="relative mx-auto max-w-7xl px-5 py-24 sm:px-8">
-          <motion.div {...rise}>
-            <p className="label">How it works</p>
-            <h2 className="display mt-3 text-5xl font-black uppercase leading-[.9] sm:text-7xl">Three steps to kick-off.</h2>
-          </motion.div>
-          <ol className="relative mt-14 grid gap-10 md:grid-cols-3 md:gap-6">
-            <div className="absolute left-0 right-0 top-[52px] hidden border-t-2 border-dashed border-white/15 md:block" aria-hidden />
-            {[
-              { n: "1", t: "Pick a match", b: "Start with the 2022 World Cup final, or paste any football highlight from YouTube." },
-              { n: "2", t: "Tell Rookie about you", b: "Never watched, know the basics, or a regular? And which language do you want it in?" },
-              { n: "3", t: "Press play", b: "As the video hits each goal, card or chance, Rookie explains it. Tap any moment to go deeper." },
-            ].map((s, i) => (
-              <motion.li key={s.n} {...rise} transition={{ duration: 0.6, delay: i * 0.12 }} className="relative">
-                <span className="display relative grid size-[104px] place-items-center rounded-full border-2 border-chalk bg-black text-6xl font-black">
-                  {s.n}
-                </span>
-                <h3 className="display mt-6 text-3xl font-extrabold leading-none">{s.t}</h3>
-                <p className="serif mt-2 max-w-[34ch] text-[16px] leading-snug text-mist">{s.b}</p>
-              </motion.li>
-            ))}
-          </ol>
-        </div>
-      </section>
+      <HowItWorks />
 
       {/* ---------- FEATURES ---------- */}
       <section id="features" className="mx-auto max-w-7xl scroll-mt-20 px-5 py-24 sm:px-8 lg:py-32">
@@ -103,28 +84,42 @@ export default function Landing() {
         <Features />
       </section>
 
+      {/* ---------- MINI GAME (halfway down) ---------- */}
+      <section id="play" className="mx-auto max-w-7xl scroll-mt-24 px-5 py-24 sm:px-8 lg:py-28">
+        <PenaltyGame />
+      </section>
+
       {/* ---------- THE FINAL ---------- */}
       <section id="final" className="relative scroll-mt-20 overflow-hidden py-24">
         <div className="dot-field dot-fade absolute inset-0" aria-hidden />
         <div className="relative mx-auto max-w-7xl px-5 sm:px-8">
           <motion.div {...rise} className="mb-10 text-center">
-            <p className="label">Your first match</p>
+            <p className="label text-arg">Your first match</p>
             <h2 className="display mx-auto mt-3 max-w-[16ch] text-5xl font-black uppercase leading-[.9] sm:text-7xl">Start with the greatest final ever played.</h2>
           </motion.div>
-          <motion.div {...rise} className="ticket grid overflow-hidden rounded-3xl border hair bg-turf lg:grid-cols-[64fr_36fr]">
-            <FinalTicket />
-            <div className="relative border-t hair p-7 lg:border-l lg:border-t-0 lg:border-transparent">
-              <div className="perf absolute inset-y-6 -left-px hidden w-1 lg:block" aria-hidden />
-              <p className="label text-chalk">Your seat</p>
-              <p className="serif mt-1 text-[15px] text-mist">Two quick choices so Rookie talks at your level. You can change them during the match.</p>
-              <div className="mt-5"><Setup prefs={{ ...prefs, team: "NEU" }} onChange={(p) => setPrefs(p)} compact /></div>
-              <Link href="/watch" onClick={() => setPrefs({})}
-                className="mt-6 flex h-14 w-full items-center justify-center gap-3 rounded-full bg-chalk text-lg font-bold text-black transition hover:bg-white">
-                <Play /> Start the final
-              </Link>
-              <p className="mt-3 text-center text-xs text-mist">No sign up. Your choices stay on this device.</p>
-            </div>
-          </motion.div>
+          <div className="relative">
+            <Sticker
+              src="/stickers/brazuca.png"
+              size={70}
+              rotate={11}
+              delay={0.2}
+              className="pointer-events-auto absolute -right-4 -top-7 z-10 hidden sm:block"
+            />
+            <motion.div {...rise} className="ticket grid overflow-hidden rounded-3xl border hair bg-turf lg:grid-cols-[64fr_36fr]">
+              <FinalTicket />
+              <div className="relative border-t hair p-7 lg:border-l lg:border-t-0 lg:border-transparent">
+                <div className="perf absolute inset-y-6 -left-px hidden w-1 lg:block" aria-hidden />
+                <p className="label text-chalk">Your seat</p>
+                <p className="serif mt-1 text-[15px] text-mist">Two quick choices so Rookie talks at your level. You can change them during the match.</p>
+                <div className="mt-5"><Setup prefs={{ ...prefs, team: "NEU" }} onChange={(p) => setPrefs(p)} compact /></div>
+                <Link href="/watch" onClick={() => setPrefs({})}
+                  className="mt-6 flex h-14 w-full items-center justify-center gap-3 rounded-full bg-chalk text-lg font-bold text-black transition hover:bg-white">
+                  <Play /> Start the final
+                </Link>
+                <p className="mt-3 text-center text-xs text-mist">No sign up. Your choices stay on this device.</p>
+              </div>
+            </motion.div>
+          </div>
         </div>
       </section>
 
@@ -132,10 +127,10 @@ export default function Landing() {
       <section id="any" className="scroll-mt-20 border-y hair bg-turf">
         <div className="mx-auto grid max-w-7xl gap-12 px-5 py-24 sm:px-8 lg:grid-cols-2">
           <motion.div {...rise}>
-            <p className="label">Bring your own match</p>
+            <p className="label text-heat">Bring your own match</p>
             <h2 className="display mt-3 text-5xl font-black uppercase leading-[.9] sm:text-6xl">Watched a different game? Bring it along.</h2>
             <p className="serif mt-5 max-w-[46ch] text-lg leading-snug text-chalk/85">
-              Your league, your club, last night's derby. If its highlights are on YouTube, Rookie can explain them.
+              Your league, your club, last night&apos;s derby. If its highlights are on YouTube, Rookie can explain them.
             </p>
             <ol className="mt-8 space-y-5">
               {[
@@ -144,13 +139,20 @@ export default function Landing() {
                 ["Watch with Rookie", "Every moment is lined up with the video, ready to explain as it plays."],
               ].map(([t, b], i) => (
                 <li key={t} className="flex gap-4">
-                  <span className="display grid size-9 shrink-0 place-items-center rounded-full bg-chalk text-lg font-black text-black">{i + 1}</span>
+                  <span className="display grid size-9 shrink-0 place-items-center rounded-full bg-heat text-lg font-black text-black">{i + 1}</span>
                   <div><p className="display text-xl font-bold leading-tight">{t}</p><p className="serif text-[15px] text-mist">{b}</p></div>
                 </li>
               ))}
             </ol>
           </motion.div>
-          <motion.div {...rise} className="self-center rounded-3xl border hair bg-black p-6 sm:p-8">
+          <motion.div {...rise} className="relative self-center rounded-3xl border border-heat/35 bg-black p-6 shadow-[0_24px_60px_-24px_rgba(255,107,61,0.28)] sm:p-8">
+            <Sticker
+              src="/stickers/jabulani.png"
+              size={66}
+              rotate={-10}
+              delay={0.2}
+              className="pointer-events-auto absolute -right-4 -top-7 hidden sm:block"
+            />
             <div className="mb-5 flex items-center gap-3">
               <span className="grid size-11 place-items-center rounded-xl bg-[#ff0033] text-white"><Play /></span>
               <div><p className="display text-2xl font-extrabold leading-none">Paste a YouTube highlight</p><p className="label mt-1">Official league or broadcaster channels work best</p></div>
@@ -171,10 +173,10 @@ export default function Landing() {
             Nothing at all. Choose “Never watched” and Rookie explains everything from what a goal is. If you already know a bit, pick a higher level and it skips the obvious.
           </Faq>
           <Faq q="Will it spoil the match?">
-            No. Rookie only talks about what has already happened in the video. Ask it anything and it still won't tell you what comes next.
+            No. Rookie only talks about what has already happened in the video. Ask it anything and it still won&apos;t tell you what comes next.
           </Faq>
           <Faq q="Do I need an account?">
-            No. Your level, your language and the rules you've learned are saved in this browser, on this device. Nothing to sign up for.
+            No. Your level, your language and the rules you&apos;ve learned are saved in this browser, on this device. Nothing to sign up for.
           </Faq>
           <Faq q="Which languages does it speak?">
             {indic
@@ -182,60 +184,60 @@ export default function Landing() {
               : "Plain English, or Hinglish the way friends actually talk. It can read the big moments out loud as they happen."}
           </Faq>
           <Faq q="How does “Bring your own match” work?">
-            Paste a YouTube link to a football highlight. Rookie's AI watches it once, works out which match it is, and finds every goal, card and big chance in the video. That takes about a minute. After that it plays just like the final, and anyone can watch it.
+            Paste a YouTube link to a football highlight. Rookie&apos;s AI watches it once, works out which match it is, and finds every goal, card and big chance in the video. That takes about a minute. After that it plays just like the final, and anyone can watch it.
           </Faq>
           <Faq q="Where do the facts come from?">
-            Scores, minutes, players and positions come from match data (StatsBomb's open data for the 2022 final). The AI only rewrites those facts into friendly sentences, and any line with a number that isn't in the data is thrown away.
+            Scores, minutes, players and positions come from match data (StatsBomb&apos;s open data for the 2022 final). The AI only rewrites those facts into friendly sentences, and any line with a number that isn&apos;t in the data is thrown away.
           </Faq>
         </div>
       </section>
 
       {/* ---------- FINAL CTA ---------- */}
-      <section className="relative overflow-hidden border-t hair">
-        <HT cell={13} blur={36} tint="linear-gradient(90deg, #75aadb, #f1efe9 50%, #ff6b3d)" className="absolute inset-0 opacity-40" >
-          <i className="spot" style={{ left: "50%", top: "120%", width: "90%" }} />
-        </HT>
-        <motion.div {...rise} className="relative mx-auto max-w-7xl px-5 py-28 text-center sm:px-8">
-          <p className="label text-chalk/80">The stadium is waiting</p>
-          <h2 className="display mx-auto mt-4 max-w-[12ch] text-6xl font-black uppercase leading-[.86] sm:text-8xl">Kick-off is whenever you are.</h2>
-          <div className="mt-10 flex flex-wrap justify-center gap-3">
-            <Link href="/watch" onClick={() => setPrefs({})}
-              className="inline-flex h-14 items-center gap-3 rounded-full bg-chalk px-8 text-lg font-bold text-black transition hover:scale-[1.03] hover:bg-white">
-              <Play /> Watch the final
-            </Link>
-            <a href="#any" className="inline-flex h-14 items-center rounded-full border border-white/30 bg-black/50 px-7 text-base font-semibold backdrop-blur transition hover:border-white/60">Bring your own match</a>
-          </div>
-        </motion.div>
-      </section>
+      <StadiumCta onWatchNow={() => openWatchMenu(false)} onBringMatch={() => openWatchMenu(true)} />
 
-      <Footer />
+      <Footer onWatchNow={() => openWatchMenu(false)} />
+
+      <WatchModal open={watchMenu.open} focusUpload={watchMenu.focusUpload} onClose={closeWatchMenu} />
     </div>
   );
 }
 
 /* ---------- pieces ---------- */
 
-function Nav() {
+/** A floating pill that stays at the top. It firms up once you start scrolling. */
+function Nav({ onWatchNow }: { onWatchNow: () => void }) {
   const [open, setOpen] = useState(false);
-  const links = [["How it works", "#how"], ["Features", "#features"], ["The final", "#final"], ["Any match", "#any"], ["FAQ", "#faq"]];
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const on = () => setScrolled(window.scrollY > 12);
+    on(); window.addEventListener("scroll", on, { passive: true });
+    return () => window.removeEventListener("scroll", on);
+  }, []);
+  const links = [["How it works", "#how"], ["Features", "#features"], ["Play", "#play"], ["The final", "#final"], ["Any match", "#any"], ["FAQ", "#faq"]];
   return (
-    <header className="sticky top-0 z-50 border-b hair bg-black/75 backdrop-blur-md">
-      <nav className="mx-auto flex h-16 max-w-7xl items-center gap-6 px-5 sm:px-8">
+    <header className="pointer-events-none sticky top-0 z-50 px-3 pt-3">
+      <nav className={`pointer-events-auto mx-auto flex h-14 w-full max-w-4xl items-center gap-1 rounded-full border pl-4 pr-1.5 backdrop-blur-xl transition-[background-color,border-color,box-shadow] duration-300 ${
+        scrolled || open ? "border-white/15 bg-black/80 shadow-[0_12px_40px_-12px_#000]" : "border-white/10 bg-white/[.04]"}`}>
         <Logo />
-        <ul className="ml-6 hidden gap-6 md:flex">
-          {links.map(([t, h]) => <li key={h}><a href={h} className="text-sm text-mist transition hover:text-chalk">{t}</a></li>)}
+        <ul className="mx-auto hidden items-center md:flex">
+          {links.map(([t, h]) => <li key={h}><a href={h} className="rounded-full px-3 py-2 text-sm text-mist transition hover:bg-white/[.08] hover:text-chalk">{t}</a></li>)}
         </ul>
-        <Link href="/watch" onClick={() => setPrefs({})} className="ml-auto hidden h-10 items-center gap-2 rounded-full bg-chalk px-5 text-sm font-bold text-black transition hover:bg-white sm:inline-flex">
+        <button
+          type="button"
+          onClick={() => { setOpen(false); onWatchNow(); }}
+          className="ml-auto inline-flex h-11 items-center gap-2 rounded-full bg-chalk px-5 text-sm font-bold text-black transition hover:bg-white md:ml-0"
+        >
           <Play small /> Watch now
-        </Link>
-        <button onClick={() => setOpen((o) => !o)} className="ml-auto grid size-10 place-items-center rounded-full border hair md:hidden sm:ml-0" aria-label="Menu" aria-expanded={open}>
+        </button>
+        <button onClick={() => setOpen((o) => !o)} className="ml-1 grid size-11 place-items-center rounded-full hover:bg-white/[.08] md:hidden" aria-label="Menu" aria-expanded={open}>
           <span className="space-y-1.5"><i className={`block h-0.5 w-5 bg-chalk transition ${open ? "translate-y-1 rotate-45" : ""}`} /><i className={`block h-0.5 w-5 bg-chalk transition ${open ? "-translate-y-1 -rotate-45" : ""}`} /></span>
         </button>
       </nav>
       {open && (
-        <ul className="border-t hair px-5 py-3 md:hidden">
-          {links.map(([t, h]) => <li key={h}><a href={h} onClick={() => setOpen(false)} className="block py-2.5 text-lg">{t}</a></li>)}
-        </ul>
+        <motion.ul initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }}
+          className="pointer-events-auto mx-auto mt-2 max-w-4xl rounded-3xl border border-white/15 bg-black/90 p-2 backdrop-blur-xl md:hidden">
+          {links.map(([t, h]) => <li key={h}><a href={h} onClick={() => setOpen(false)} className="block rounded-2xl px-4 py-3 text-lg hover:bg-white/[.06]">{t}</a></li>)}
+        </motion.ul>
       )}
     </header>
   );
@@ -286,7 +288,7 @@ function FinalTicket() {
           <Team name="France" code="FRA" color="bg-fra" right />
         </div>
         <p className="serif mt-8 max-w-[52ch] text-lg leading-snug text-chalk/85">
-          Goals, cards, VAR, offsides, penalties: almost every rule in football turns up in this one match. That's what makes it the perfect first one.
+          Goals, cards, VAR, offsides, penalties: almost every rule in football turns up in this one match. That&apos;s what makes it the perfect first one.
           Full match data means every Rookie feature works.
         </p>
         <div className="mt-6 flex flex-wrap gap-2">
@@ -296,7 +298,7 @@ function FinalTicket() {
         </div>
       </div>
       <div className="relative mt-10 border-t border-dashed border-white/15 pt-6 lg:mt-auto">
-        <p className="label text-chalk">Rules you'll meet in the first hour</p>
+        <p className="label text-chalk">Rules you&apos;ll meet in the first hour</p>
         <ol className="mt-4 grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-3">
           {FIRST_HOUR.map(([min, rule]) => (
             <li key={rule} className="flex items-baseline gap-3">
@@ -305,7 +307,7 @@ function FinalTicket() {
             </li>
           ))}
         </ol>
-        <p className="label mt-5">…and a few more after that. We won't say which.</p>
+        <p className="label mt-5">…and a few more after that. We won&apos;t say which.</p>
       </div>
     </div>
   );
@@ -334,48 +336,6 @@ function Faq({ q, children }: { q: string; children: ReactNode }) {
       </summary>
       <p className="serif mt-3 max-w-[60ch] text-[17px] leading-snug text-mist">{children}</p>
     </details>
-  );
-}
-
-function Footer() {
-  return (
-    <footer className="relative overflow-hidden border-t hair bg-black">
-      <div className="mx-auto grid max-w-7xl gap-10 px-5 pb-10 pt-16 sm:px-8 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
-        <div>
-          <Logo big />
-          <p className="serif mt-4 max-w-[34ch] text-[16px] leading-snug text-mist">Football, explained as it happens. Made for anyone watching with fans and wondering what's going on.</p>
-        </div>
-        <FooterCol title="Watch" links={[["The 2022 final", "/watch"], ["Bring your own match", "#any"], ["How it works", "#how"]]} />
-        <FooterCol title="Learn" links={[["What you get", "#features"], ["Questions", "#faq"], ["Your first match", "#final"]]} />
-        <div>
-          <p className="label text-chalk">Data from</p>
-          <ul className="mt-4 space-y-2 text-sm text-mist">
-            <li><a className="hover:text-chalk" href="https://github.com/statsbomb/open-data" target="_blank" rel="noreferrer">StatsBomb Open Data</a></li>
-            <li><a className="hover:text-chalk" href="https://github.com/dcaribou/transfermarkt-datasets" target="_blank" rel="noreferrer">Transfermarkt datasets</a></li>
-            <li>Player photos: API-Football</li>
-          </ul>
-        </div>
-      </div>
-      <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-6 gap-y-2 border-t hair px-5 py-6 text-xs text-mist sm:px-8">
-        <span>© {new Date().getFullYear()} Rookie</span>
-        <span>An independent fan project, not affiliated with any league, club or federation.</span>
-        <span className="ml-auto">Your choices stay on this device.</span>
-      </div>
-      <p className="display pointer-events-none select-none whitespace-nowrap text-center text-[26vw] font-black uppercase leading-[.75] outline-text" aria-hidden>Rookie</p>
-    </footer>
-  );
-}
-
-function FooterCol({ title, links }: { title: string; links: string[][] }) {
-  return (
-    <div>
-      <p className="label text-chalk">{title}</p>
-      <ul className="mt-4 space-y-2">
-        {links.map(([t, h]) => (
-          <li key={t}>{h.startsWith("/") ? <Link href={h} className="text-sm text-mist hover:text-chalk">{t}</Link> : <a href={h} className="text-sm text-mist hover:text-chalk">{t}</a>}</li>
-        ))}
-      </ul>
-    </div>
   );
 }
 
