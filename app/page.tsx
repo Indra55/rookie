@@ -31,7 +31,7 @@ export default function Landing() {
     <div className="overflow-x-clip">
       <Nav onWatchNow={() => openWatchMenu(false)} />
 
-      <Hero onBringMatch={() => openWatchMenu(true)} />
+      <Hero onStartWatching={() => openWatchMenu(false)} />
 
       <Ticker />
 

@@ -1,12 +1,10 @@
 "use client";
-import Link from "next/link";
 import { motion } from "motion/react";
 import { FaceMorph } from "@/components/landing/FaceMorph";
 import { Sticker } from "@/components/landing/Sticker";
-import { setPrefs } from "@/lib/learn";
 import { useSarvam } from "@/lib/voice";
 
-export function Hero({ onBringMatch }: { onBringMatch: () => void }) {
+export function Hero({ onStartWatching }: { onStartWatching: () => void }) {
   const indic = useSarvam();
 
   return (
@@ -87,33 +85,31 @@ export function Hero({ onBringMatch }: { onBringMatch: () => void }) {
           <span className="text-chalk">offside</span> in plain words, the moment it happens—and says less as you learn.
         </motion.p>
 
-        {/* Dual equal-importance primary CTAs */}
+        {/* Single primary CTA opening the Watch Now menu */}
         <motion.div
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.24 }}
           className="mt-9 flex flex-wrap items-center gap-3.5"
         >
-          <Link
-            href="/watch"
-            onClick={() => setPrefs({})}
-            className="inline-flex h-13.5 items-center justify-center gap-2.5 rounded-full bg-chalk px-6 text-[15px] font-bold text-black transition-colors hover:bg-white sm:px-7 sm:text-base"
-          >
-            <svg width="13" height="13" viewBox="0 0 14 14" aria-hidden>
-              <path d="M3 1.5v11l9.5-5.5z" fill="currentColor" />
-            </svg>
-            Watch the 2022 final
-          </Link>
-
           <button
             type="button"
-            onClick={onBringMatch}
-            className="inline-flex h-13.5 items-center justify-center gap-2.5 rounded-full bg-heat px-6 text-[15px] font-bold text-black transition-colors hover:bg-[#ff8158] sm:px-7 sm:text-base"
+            onClick={onStartWatching}
+            className="group inline-flex h-14 items-center justify-center gap-3 rounded-full bg-chalk px-8 text-base font-bold text-black shadow-[0_12px_32px_-12px_rgba(241,239,233,0.45)] transition hover:scale-[1.02] hover:bg-white sm:px-9 sm:text-[17px]"
           >
-            <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden>
-              <path d="M8 3v10M3 8h10" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
+            <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden>
+              <path d="M3 1.5v11l9.5-5.5z" fill="currentColor" />
             </svg>
-            Bring your own match
+            Start watching
+            <svg
+              width="14"
+              height="14"
+              viewBox="0 0 14 14"
+              aria-hidden
+              className="transition-transform group-hover:translate-x-0.5"
+            >
+              <path d="M2 7h10M8 3l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
           </button>
         </motion.div>
 

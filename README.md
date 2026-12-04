@@ -1,10 +1,10 @@
 # Rookie
 
-Real-time AI match companion for fans new to football. Syncs deterministic match telemetry (StatsBomb 360 for the featured 2022 World Cup Final, or Gemini + API-Football for any public YouTube highlight) to playback time and translates live events, rules, stakes, and approximate Dream11 fantasy points into spoiler-free explanations across English, Hinglish, and 10 Indian languages.
+Real-time AI match companion for fans new to football—works on **any public YouTube football highlight** (indexed on demand via Gemini + API-Football) and is architected for live feeds via a pluggable `DataSource` interface. Ships with the 2022 World Cup Final pre-indexed as a featured showcase (with StatsBomb 360 tracking) alongside any matches you index, translating events, rules, stakes, and approximate Dream11 fantasy points into spoiler-free explanations across English, Hinglish, and 10 Indian languages.
 
 ## Screenshots
 
-| Landing | Live Match Companion (`81' ARG 2-2 FRA`) |
+| Landing | Live Match Companion (Featured Showcase) |
 |---|---|
 | ![Landing](docs/screenshots/landing.png) | ![Watch View](docs/screenshots/watch.png) |
 
@@ -52,7 +52,7 @@ flowchart LR
 
 ### Any-Match YouTube Indexing Pipeline (`POST /api/index`)
 
-Any public football highlight (up to 15 minutes) is normalized into the exact same `MatchBundle` schema as the featured final. Jobs execute asynchronously via Next.js `after()` (`maxDuration = 300`) and cache permanently by YouTube video ID.
+Paste any public football highlight (up to 15 minutes) to normalize it into a unified `MatchBundle`—the exact same schema used by pre-indexed matches. Jobs execute asynchronously via Next.js `after()` (`maxDuration = 300`) and cache permanently by YouTube video ID so any indexed match appears immediately in the match picker.
 
 ```mermaid
 flowchart TD
@@ -109,9 +109,9 @@ export interface DataSource {
 
 `HighlightSource` maps video timestamps to match time via broadcast-clock segments. Swapping in a live socket provider (Opta, StatsBomb Live, or an internal Dream11 feed) requires implementing those two methods and feeding incoming events through the existing moment classifier; UI components and API routes stay unchanged.
 
-## Featured Match Data Pipeline (`scripts/`)
+## Featured Showcase Data Pipeline (`scripts/`)
 
-Preprocesses the 2022 World Cup Final into `data/*.json` (local video is never hosted or committed):
+Optionally pre-indexes a showcase match (currently the 2022 World Cup Final) into `data/*.json` using StatsBomb 360 open data so first-time visitors can try Rookie immediately without waiting for indexing (local video is never hosted or committed):
 
 1. `fetch_statsbomb.py`: Pulls StatsBomb open events, lineups, and 360 freeze frames.
 2. `extract_frames.py` + `ocr_clock.py`: Samples local highlight at 2 fps and OCRs the scoreboard clock via Tesseract (825/826 frames read).
@@ -131,7 +131,7 @@ config/                    # models.ts, concepts.ts, fantasy_points.ts, video.ts
 lib/                       # Deterministic match engine (clock, state, mood, stakes, fantasy, feed, scenes)
 lib/index/                 # YouTube validation, Gemini indexer, API-Football client, merge & series builders
 scripts/                   # Offline StatsBomb, OCR clock sync, Whisper, Transfermarkt, cache warmer
-data/                      # Precomputed WC22 match data, warmed AI cache, player DB
+data/                      # Pre-indexed featured showcase data, warmed AI cache, player DB
 tests/                     # Vitest suites (132 tests)
 ```
 
@@ -161,6 +161,6 @@ npm run warm      # Pre-populate data/explain.cache.json against running server
 
 ## Attribution
 
-- Match data: [StatsBomb Open Data](https://github.com/statsbomb/open-data) (featured final), [API-Football](https://www.api-football.com/) (indexed matches).
+- Match data: [API-Football](https://www.api-football.com/) (any indexed match), [StatsBomb Open Data](https://github.com/statsbomb/open-data) (featured showcase match).
 - Player history: [Transfermarkt Datasets](https://github.com/dcaribou/transfermarkt-datasets) (CC0).
 - Fantasy scoring: Approximate Dream11 football point rules (`config/fantasy_points.ts`), labeled as approximate in the UI.

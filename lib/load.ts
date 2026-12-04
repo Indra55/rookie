@@ -41,8 +41,8 @@ export async function saveBundle(b: MatchBundle) {
 export interface IndexedMatchSummary {
   id: string;
   href: string;
-  home: { name: string; code: string; color: string };
-  away: { name: string; code: string; color: string };
+  home: { name: string; code: string; color: string; crest?: string };
+  away: { name: string; code: string; color: string; crest?: string };
   competition: string;
   round: string;
   date: string;
@@ -54,8 +54,8 @@ export interface IndexedMatchSummary {
 const toSummary = (b: MatchBundle, featured: boolean): IndexedMatchSummary => ({
   id: b.id,
   href: featured ? "/watch" : `/watch/${b.id}`,
-  home: { name: b.match.home.name, code: b.match.home.code, color: b.match.home.color },
-  away: { name: b.match.away.name, code: b.match.away.code, color: b.match.away.color },
+  home: { name: b.match.home.name, code: b.match.home.code, color: b.match.home.color, crest: b.match.home.crest },
+  away: { name: b.match.away.name, code: b.match.away.code, color: b.match.away.color, crest: b.match.away.crest },
   competition: b.match.competition ?? "",
   round: b.match.round ?? "",
   date: b.match.date ?? "",
