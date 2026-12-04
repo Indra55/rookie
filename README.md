@@ -13,11 +13,17 @@ New fans watch with someone who already knows the game, or they watch confused. 
 | **Moment cards** | Every goal, card, offside, big chance and save shows up as the video reaches it, with one plain sentence on what happened and, the first time, the rule behind it. |
 | **Explain it (telestrator)** | Freezes the moment on a drawn pitch using real StatsBomb positions and steps through it out loud: the offside line and the gap in metres, the defenders between a shooter and goal, the passes that built a goal. |
 | **Learns you** | Cards get shorter for things you already understand. Each concept you learn unlocks a Fan Dex entry. Saved in your browser, no login. |
-| **The room** | A mood meter (Calm to Euphoric or Gutted, from your team's side), a match heartbeat line you can jump around in, a momentum bar and a "what's at stake" line that says what each team needs. |
+| **The room** | A mood meter (Calm to Euphoric or Gutted, from your team's side), a match heartbeat line you can drag along to scrub the video (it snaps to moments), a momentum bar and a "what's at stake" line that says what each team needs. |
 | **Between the cuts** | Highlights skip time. Rookie tells you what happened in the gap. |
 | **Call it** | Before a penalty or a big moment, guess what happens. Your hit rate goes on the recap. |
-| **Ask** | Ask anything about the match so far. Answers stream in and never spoil what comes next. |
-| **Fantasy lens** | Approximate Dream11 points per moment and a live top-players strip. |
+| **Ask** | Ask anything about the match so far. Remembers the last few questions, knows the stadium, referee and why each card was given, adds "watch it again" buttons for the moments it talks about, and suggests questions about the latest moment. Never spoils what comes next. |
+| **Fantasy** | What fantasy is in one line, a live points table with faces and a per-player breakdown of every point, the latest point swings, and how points work. Each moment shows who earned what. |
+| **Faces and player cards** | Players appear as cut-out photos with their shirt number on every moment. Tap one (or a dot in the lineup) for a trading-card view: season numbers as they stood on match day (no spoilers), today's stats and their fantasy points. |
+| **In the room** | On big moments: what everyone around you is doing and one line to say, from your team's side, with a button to hear how the names sound. |
+| **Your language** | English, Hinglish, or ten Indian languages in their own script (Hindi, Bengali, Tamil, Telugu, Marathi, Kannada, Malayalam, Gujarati, Punjabi, Odia). Cards, the room, stakes, Ask answers and the telestrator are translated by Sarvam and read out in an Indian voice. |
+| **Talk to it** | Tap the mic in Ask and speak in any Indian language. Sarvam hears it (player names passed as key terms), Rookie answers in that language and says the answer out loud. |
+| **Commentary** | A header toggle: Rookie reads out each big moment as it happens, in your language. |
+| **The page reacts** | Confetti for your team's goal (grey drizzle for theirs), a flag and line sweep for offside, a card flicked up, VAR scan lines, "Saved!", a flipping scoreboard, and synthesised stadium sounds (roar, groan, whistle). Sound can be switched off; reduced motion skips the confetti. |
 | **Recap card** | A share image at full time: score, three lines, what you learned, your Call it record. |
 
 Also: Hinglish everywhere, player cards with short bios and badges, ref signals, "say this to the room" lines, jargon chips from the commentary, team shapes and voice input for Ask.
@@ -39,6 +45,7 @@ Also: Hinglish everywhere, player cards with short bios and badges, ref signals,
 | One-line card, room and stakes text | `qwen/qwen3.8-27b` → `openai/gpt-oss-120b` |
 | Ask (streamed) | `openai/gpt-oss-120b` → `qwen/qwen3.8-27b` |
 | Commentary transcript (offline) | `whisper-large-v3-turbo` |
+| Voice, mic, translation (Sarvam) | `bulbul:v3` TTS, `saaras:v4` STT, `mayura:v1` translate. Every line is cached by its text, so each is paid for once. Without `SARVAM_API_KEY` the browser's own voice and mic are used and the Indian-language options are hidden. |
 
 `gpt-oss-20b` was tested and left out: it ignored the Hinglish setting and made up details. Config lives in `config/models.ts`.
 
@@ -54,6 +61,12 @@ The highlight is matched to the full match minute by reading the broadcast clock
 6. `transcribe.py` (Whisper) and `jargon.py` find commentary jargon. `player_bios.py` drafts bios. Both drafts were checked and rewritten by hand into `data/jargon.json` and `data/players.json`.
 
 The video is never hosted or re-uploaded. The local file is only used for this preprocessing.
+
+### Player data (`data/player_db.json.gz`, `data/photos.json`)
+
+- `scripts/build_player_db.py` keeps the top 3,000 players by peak market value from the open Transfermarkt dataset ([transfermarkt-datasets](https://github.com/dcaribou/transfermarkt-datasets), CC0): profile, plus appearances folded into one row per player per month. Monthly rows let a card count only games before the match date. About 1 MB gzipped, read only by `/api/player`. Players are matched by name (accents ignored, the StatsBomb short name as a second key) and their club or country on match day.
+- Photos are API-Football's. Indexed matches already use API-Football player ids; `scripts/map_featured_photos.ts` pairs the final's StatsBomb ids with API-Football's by team and shirt number (2 requests, once).
+- `scripts/reindex_cached.ts` rebuilds indexed matches from cached Gemini and API-Football answers, with the network blocked, so changes to merging (like card reasons, venue and referee) reach old matches for free.
 
 ### Plugging in a live feed
 
@@ -89,7 +102,7 @@ The official FIFA highlight (`agrGb25mJzs`) blocks embedding on other sites. Whe
 
 ```bash
 npm install
-cp .env.example .env.local      # add GROQ_API_KEY (optional, templates work without it); GEMINI_API_KEY and API_FOOTBALL_KEY for any-match indexing
+cp .env.example .env.local      # add GROQ_API_KEY (optional, templates work without it); GEMINI_API_KEY and API_FOOTBALL_KEY for any-match indexing; SARVAM_API_KEY for Indian languages and voice
 npm run dev
 ```
 
