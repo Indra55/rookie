@@ -35,7 +35,7 @@ async function callWithVideo(url: string, knownDuration: number | null, prompt: 
     } catch (e) {
       const err = explain(e);
       if (!err.transient || signal?.aborted) throw err;
-      const sameAgain = !retried && !/high demand|overloaded|not found|no longer available|quota|RESOURCE_EXHAUSTED/i.test(err.message);
+      const sameAgain = !retried && !/high demand|overloaded|not found|no longer available|quota|RESOURCE_EXHAUSTED|deadline|timed out|timeout|504/i.test(err.message);
       if (!sameAgain && mi === models.length - 1) throw err;
       console.warn(`gemini ${model}: ${err.message.slice(0, 90)} -> ${sameAgain ? "retrying" : `trying ${models[mi + 1]}`}`);
       if (sameAgain) { retried = true; await new Promise((ok) => setTimeout(ok, 4000)); } else { mi++; retried = false; }
@@ -114,6 +114,6 @@ export function explain(e: unknown): IndexError {
   if (status >= 500) return new IndexError(msg, "The AI is busy right now. Try again in a minute.", true, true);
   if (status === 400 || status === 403 || status === 404)
     return new IndexError(msg, "The AI couldn't open this video. It needs to be a public YouTube video.", false);
-  if (/timeout|timed out|deadline/i.test(msg)) return new IndexError(msg, "Watching the video took too long. Try a shorter highlight.");
+  if (/timeout|timed out|deadline/i.test(msg)) return new IndexError(msg, "Watching the video took too long. Try a shorter highlight.", true, true);
   return new IndexError(msg, "The AI couldn't watch this video right now. Try again in a minute.", true, /fetch failed|ECONNRESET|socket/i.test(msg));
 }

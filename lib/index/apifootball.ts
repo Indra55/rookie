@@ -37,10 +37,10 @@ async function get<T>(path: string, params: Record<string, string | number>): Pr
   return out;
 }
 
-async function findTeam(name: string): Promise<AfTeam | null> {
+export async function findTeam(name: string, national?: boolean): Promise<AfTeam | null> {
   for (const term of searchTerms(name)) {
     const found = (await get<{ team: AfTeam }>("/teams", { search: term })).map((x) => x.team);
-    const t = bestTeam(name, found);
+    const t = bestTeam(name, found, national);
     if (t) return t;
   }
   return null;

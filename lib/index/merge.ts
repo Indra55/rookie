@@ -324,6 +324,8 @@ export function merge(g: GeminiIndex, duration: number, api: ApiSide | null, loc
         m.concept = m.card === "yellow" ? "yellow_card" : "red_card";
         if (m.card !== "yellow") m.importance = 3;
         m.player = playerFor(e.player.name, team, e.player.id);
+        // "Foul", "Argument", "Time wasting", "Professional foul last man": why the ref showed it
+        if (e.comments?.trim()) m.reason = e.comments.trim();
         gm = settled(ei, () => gemOf(m!.card === "yellow" ? ["yellow_card"] : ["red_card", "yellow_card"], team, period, clock, guess?.videoT ?? null));
       } else if (type === "subst") {
         m = base("substitution", period, clock, team, "api_football");

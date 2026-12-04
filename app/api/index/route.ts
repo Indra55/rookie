@@ -8,7 +8,7 @@ import { store } from "@/lib/store";
 export const maxDuration = 300;
 
 const NEW_JOBS_PER_HOUR = 3;
-const no = (error: string, status = 400) => Response.json({ error }, { status });
+const no = (error: string, status = 400, code?: string) => Response.json(code ? { error, code } : { error }, { status });
 
 /** { url } -> { bundleId } when the match is already indexed, else { jobId } to poll. */
 export async function POST(req: Request) {
@@ -29,7 +29,7 @@ export async function POST(req: Request) {
   if (n > NEW_JOBS_PER_HOUR) return no(`You can index ${NEW_JOBS_PER_HOUR} new matches an hour. Matches someone already indexed still open straight away.`, 429);
 
   const check = await checkVideo(id);
-  if (!check.ok) return no(check.reason ?? "That video can't be used.");
+  if (!check.ok) return no(check.reason ?? "That video can't be used.", check.code === "EMBED_DISABLED" ? 422 : 400, check.code);
   const job = await createJob(id);
   after(() => runJob(job, check));
   return Response.json({ jobId: job.id });

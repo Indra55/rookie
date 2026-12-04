@@ -9,6 +9,7 @@ import { parseScore, sanitize, type GeminiIndex } from "./gemini-schema";
 import { merge } from "./merge";
 import { buildSeries } from "./series";
 import { teamCode } from "./teams";
+import { cleanKit } from "../flags";
 import { store } from "../store";
 import { MAX_SECONDS, watchUrl, type VideoCheck } from "./youtube";
 
@@ -101,9 +102,11 @@ export async function indexVideo(videoId: string, check: VideoCheck, progress: P
     id: `yt-${videoId}`,
     version: 1,
     match: {
-      home: { name: name.home, code: teamCode(name.home, found?.home.code), color: g.match.colors.home || lineupColor(found?.home.id) || "#e84a3c" },
-      away: { name: name.away, code: teamCode(name.away, found?.away.code), color: g.match.colors.away || lineupColor(found?.away.id) || "#5a78ff" },
+      home: { name: name.home, code: teamCode(name.home, found?.home.code), color: g.match.colors.home || lineupColor(found?.home.id) || "#e84a3c", kit: cleanKit(g.match.kits?.home), crest: found?.home.logo },
+      away: { name: name.away, code: teamCode(name.away, found?.away.code), color: g.match.colors.away || lineupColor(found?.away.id) || "#5a78ff", kit: cleanKit(g.match.kits?.away), crest: found?.away.logo },
       competition: fx?.league.name ?? g.match.competition, round: fx?.league.round, date: fx?.fixture.date.slice(0, 10),
+      venue: fx?.fixture.venue?.name ? { name: fx.fixture.venue.name, city: fx.fixture.venue.city ?? undefined } : undefined,
+      referee: fx?.fixture.referee ?? undefined, fixtureId: fx?.fixture.id,
       format: found ? found.format.format : unverifiedFormat, isFinal: found ? found.format.isFinal : /\bfinal\b/i.test(g.match.competition ?? "") && !/semi|quarter/i.test(g.match.competition ?? ""),
       leg: found?.format.leg, aggregate: found?.format.aggregate,
       verified: Boolean(found), note, source: "youtube", sourceUrl: watchUrl(videoId),

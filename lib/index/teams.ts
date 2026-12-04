@@ -1,9 +1,9 @@
 import type { MatchFormat } from "../bundle";
 
 /** API-Football shapes, only the fields Rookie reads. */
-export interface AfTeam { id: number; name: string; code?: string | null; national?: boolean; country?: string }
+export interface AfTeam { id: number; name: string; code?: string | null; national?: boolean; country?: string; logo?: string }
 export interface AfFixture {
-  fixture: { id: number; date: string; status: { short: string } };
+  fixture: { id: number; date: string; status: { short: string }; referee?: string | null; venue?: { name?: string | null; city?: string | null } };
   league: { id: number; name: string; country?: string; season: number; round: string };
   teams: { home: { id: number; name: string }; away: { id: number; name: string } };
   goals: { home: number | null; away: number | null };
@@ -71,7 +71,8 @@ export function bestTeam(name: string, teams: AfTeam[], national?: boolean): AfT
   for (const t of teams) {
     let s = nameScore(name, t.name);
     if (national != null && Boolean(t.national) !== national) s -= 0.2;
-    if (s > score) { best = t; score = s; }
+    // on a tie the shorter name is the main side: "Barcelona" over "Barcelona SC"
+    if (s > score || (s === score && best && t.name.length < best.name.length)) { best = t; score = s; }
   }
   return score >= 0.5 ? best : null;
 }
