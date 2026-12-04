@@ -5,5 +5,10 @@ export const VIDEO = {
   title: "FIFA official highlights: Argentina v France, 2022 World Cup final",
   duration: 716,
 };
-// In development only, /api/dev-video streams the local preprocessing file. It is a 404 in production.
-export const USE_LOCAL_VIDEO = process.env.NODE_ENV === "development" && process.env.NEXT_PUBLIC_LOCAL_VIDEO !== "0";
+// In development, /video/wc2022.mp4 rewrites to /api/dev-video; in production (when NEXT_PUBLIC_LOCAL_VIDEO=1),
+// nginx serves /video/wc2022.mp4 directly so Cloudflare caches it at the edge, or NEXT_PUBLIC_VIDEO_URL overrides it.
+export const USE_LOCAL_VIDEO =
+  process.env.NEXT_PUBLIC_LOCAL_VIDEO === "1" ||
+  (process.env.NODE_ENV === "development" && process.env.NEXT_PUBLIC_LOCAL_VIDEO !== "0");
+
+export const LOCAL_VIDEO_SRC = process.env.NEXT_PUBLIC_VIDEO_URL || "/video/wc2022.mp4";

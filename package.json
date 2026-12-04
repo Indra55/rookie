@@ -8,7 +8,8 @@
     "start": "next start",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "warm": "tsx scripts/warm_cache.ts"
+    "warm": "tsx scripts/warm_cache.ts",
+    "visitors": "node scripts/visitors.mjs"
   },
   "dependencies": {
     "@google/genai": "^3.7.0",

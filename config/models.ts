@@ -26,11 +26,11 @@ export const EXTRA: Record<string, Record<string, unknown>> = {
  * YouTube URLs directly at ~1 frame per second. GEMINI_MODEL overrides it without a code change.
  */
 export const GEMINI = {
-  model: process.env.GEMINI_MODEL ?? "gemini-3.8-flash",
-  /** Tried in order when the main model is overloaded (503 "high demand" happens at peak times). Comma-separated in GEMINI_FALLBACK_MODELS. */
-  fallbacks: (process.env.GEMINI_FALLBACK_MODELS ?? "gemini-3.7-flash,gemini-3.5-flash,gemini-3.5-flash-lite").split(",").map((s) => s.trim()).filter(Boolean),
-  /** One call's limit. A 10-minute highlight takes 30 to 90 s when the model isn't overloaded. */
-  timeoutMs: 150_000,
+  model: process.env.GEMINI_MODEL ?? "gemini-3.5-flash",
+  /** Tried in order when the main model is overloaded or times out. Comma-separated in GEMINI_FALLBACK_MODELS. */
+  fallbacks: (process.env.GEMINI_FALLBACK_MODELS ?? "gemini-3.5-flash-lite,gemini-3.8-flash,gemini-3.7-flash").split(",").map((s) => s.trim()).filter(Boolean),
+  /** One call's limit before moving to the next fallback model. */
+  timeoutMs: 75_000,
   /** The whole Gemini step, retries and fallbacks included, so the job fits a 300 s function with time to spare. */
   budgetMs: 225_000,
   /** Hard cap on how much video Gemini is sent when the length could not be checked up front. */
