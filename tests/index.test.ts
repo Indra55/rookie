@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { parseClock, periodOfClock, segmentAt, UNREACHED, videoToMatch } from "@/lib/clock";
 import { Match } from "@/lib/match";
 import { stateFromMatchT } from "@/lib/state";
@@ -10,7 +10,7 @@ import { buildSegments, periodFor, wentToExtraTime } from "@/lib/index/segments"
 import { apiClock, merge, offsetsFor } from "@/lib/index/merge";
 import { buildSeries } from "@/lib/index/series";
 import { bestTeam, formatOf, nameScore, normName, personScore, pickFixture, shortName, teamCode, type AfFixture } from "@/lib/index/teams";
-import { isoSeconds, youtubeId } from "@/lib/index/youtube";
+import { checkVideo, htmlBlocksEmbed, isoSeconds, youtubeId } from "@/lib/index/youtube";
 import { API, G, mmss } from "./fixtures/liverpool";
 
 describe("youtube links", () => {
@@ -28,6 +28,25 @@ describe("youtube links", () => {
     expect(isoSeconds("PT12M34S")).toBe(754);
     expect(isoSeconds("PT1H2M")).toBe(3720);
     expect(isoSeconds("PT45S")).toBe(45);
+  });
+  it("detects embed-disabled signals in YouTube HTML", () => {
+    expect(htmlBlocksEmbed('{"playabilityStatus":{"playableInEmbed":false}}')).toBe(true);
+    expect(htmlBlocksEmbed('previewPlayabilityStatus\\":{\\"status\\":\\"UNPLAYABLE\\",\\"reason\\":\\"Video unavailable\\"')).toBe(true);
+    expect(htmlBlocksEmbed("Playback on other websites has been disabled by the video owner")).toBe(true);
+    expect(htmlBlocksEmbed('previewPlayabilityStatus\\":{\\"status\\":\\"OK\\",\\"playableInEmbed\\":true}')).toBe(false);
+    expect(htmlBlocksEmbed('{"playabilityStatus":{"playableInEmbed":true}}')).toBe(false);
+  });
+  it("rejects videos upfront when oEmbed or watch HTML disables embedding", async () => {
+    const spy = vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(new Response("", { status: 401 }));
+    try {
+      const res = await checkVideo("dQw4w9WgXcQ");
+      expect(res.ok).toBe(false);
+      expect(res.embeddable).toBe(false);
+      expect(res.code).toBe("EMBED_DISABLED");
+      expect(res.reason).toMatch(/disabled video embedding/i);
+    } finally {
+      spy.mockRestore();
+    }
   });
 });
 

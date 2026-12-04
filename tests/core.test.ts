@@ -65,6 +65,11 @@ describe("match state", () => {
     expect(stateAt(at(2, 82)).score).toEqual({ home: 2, away: 2 });
     expect(stateAt(at(4, 118)).score).toEqual({ home: 3, away: 3 });
   });
+  it("waits for videoT before flipping state for shown moments", () => {
+    const pen = getMoment("penalty_kick-1-02224")!;
+    expect(st(mx, videoToMatch(pen.videoT! - 0.3)).score).toEqual({ home: 0, away: 0 });
+    expect(st(mx, videoToMatch(pen.videoT! + 0.1)).score).toEqual({ home: 1, away: 0 });
+  });
   it("ends the shootout 4-2", () => {
     const s = stateAt(at(5, 130));
     expect(s.pens).toEqual({ home: 4, away: 2 });
@@ -182,6 +187,20 @@ describe("telestrator", () => {
       }
     }
   });
+  it("builds a full telestrator scene and script for free kicks", () => {
+    const fk = getMoment("free_kick-1-01901")!;
+    const s = buildScene(fk)!;
+    expect(s).not.toBeNull();
+    expect(s.elements.foul_spot).toBeDefined();
+    expect(s.elements.box).toBeDefined();
+    expect(s.elements.wall_line).toBeDefined();
+    expect(s.elements.kick).toBeDefined();
+    for (const lang of ["en", "hi"] as const) {
+      const t = templateScript(fk, s, "new", lang);
+      expect(t.steps.length).toBeGreaterThanOrEqual(4);
+      expect(validateScript(t, s)).not.toBeNull();
+    }
+  });
 });
 
 describe("ask fallback", () => {
@@ -189,6 +208,8 @@ describe("ask fallback", () => {
     const s = stateAt(at(2, 85));
     expect(askFallback("Who's winning?", s, { team: "home", level: "new", lang: "en" })).toMatch(/2-2/);
     expect(askFallback("Is this good for us?", s, { team: "away", level: "new", lang: "en" })).toMatch(/level/);
+    expect(askFallback("What is a free kick?", s, { team: "NEU", level: "new", lang: "en" })).toMatch(/9\.15 metres/i);
+    expect(askFallback("free kick kya hota hai?", s, { team: "NEU", level: "new", lang: "hi" })).toMatch(/9\.15 metre/i);
   });
 });
 
