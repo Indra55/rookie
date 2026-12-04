@@ -1,76 +1,104 @@
 # Rookie
 
-**An AI pundit for football fans who are new to the game.** Rookie sits next to the 2022 World Cup final (Argentina 3-3 France, Argentina win 4-2 on penalties) and explains every moment the way a patient friend would: what just happened, why the room is losing its mind, and what is at stake now.
+Real-time AI match companion for fans new to football. Syncs deterministic match telemetry (StatsBomb 360 for the featured 2022 World Cup Final, or Gemini + API-Football for any public YouTube highlight) to playback time and translates live events, rules, stakes, and approximate Dream11 fantasy points into spoiler-free explanations across English, Hinglish, and 10 Indian languages.
 
-## The problem
+## Screenshots
 
-New fans watch with someone who already knows the game, or they watch confused. Offside, VAR, extra time and a penalty shootout all land in one match, and the commentary assumes you know them. Fantasy apps add a second layer of jargon on top. Rookie is that friend on the sofa, in English or Hinglish, and it gets quieter as you learn.
-
-## What it does
-
-| | |
+| Landing | Live Match Companion (`81' ARG 2-2 FRA`) |
 |---|---|
-| **Moment cards** | Every goal, card, offside, big chance and save shows up as the video reaches it, with one plain sentence on what happened and, the first time, the rule behind it. |
-| **Explain it (telestrator)** | Freezes the moment on a drawn pitch using real StatsBomb positions and steps through it out loud: the offside line and the gap in metres, the defenders between a shooter and goal, the passes that built a goal. |
-| **Learns you** | Cards get shorter for things you already understand. Each concept you learn unlocks a Fan Dex entry. Saved in your browser, no login. |
-| **The room** | A mood meter (Calm to Euphoric or Gutted, from your team's side), a match heartbeat line you can drag along to scrub the video (it snaps to moments), a momentum bar and a "what's at stake" line that says what each team needs. |
-| **Between the cuts** | Highlights skip time. Rookie tells you what happened in the gap. |
-| **Call it** | Before a penalty or a big moment, guess what happens. Your hit rate goes on the recap. |
-| **Ask** | Ask anything about the match so far. Remembers the last few questions, knows the stadium, referee and why each card was given, adds "watch it again" buttons for the moments it talks about, and suggests questions about the latest moment. Never spoils what comes next. |
-| **Fantasy** | What fantasy is in one line, a live points table with faces and a per-player breakdown of every point, the latest point swings, and how points work. Each moment shows who earned what. |
-| **Faces and player cards** | Players appear as cut-out photos with their shirt number on every moment. Tap one (or a dot in the lineup) for a trading-card view: season numbers as they stood on match day (no spoilers), today's stats and their fantasy points. |
-| **In the room** | On big moments: what everyone around you is doing and one line to say, from your team's side, with a button to hear how the names sound. |
-| **Your language** | English, Hinglish, or ten Indian languages in their own script (Hindi, Bengali, Tamil, Telugu, Marathi, Kannada, Malayalam, Gujarati, Punjabi, Odia). Cards, the room, stakes, Ask answers and the telestrator are translated by Sarvam and read out in an Indian voice. |
-| **Talk to it** | Tap the mic in Ask and speak in any Indian language. Sarvam hears it (player names passed as key terms), Rookie answers in that language and says the answer out loud. |
-| **Commentary** | A header toggle: Rookie reads out each big moment as it happens, in your language. |
-| **The page reacts** | Confetti for your team's goal (grey drizzle for theirs), a flag and line sweep for offside, a card flicked up, VAR scan lines, "Saved!", a flipping scoreboard, and synthesised stadium sounds (roar, groan, whistle). Sound can be switched off; reduced motion skips the confetti. |
-| **Recap card** | A share image at full time: score, three lines, what you learned, your Call it record. |
+| ![Landing](docs/screenshots/landing.png) | ![Watch View](docs/screenshots/watch.png) |
 
-Also: Hinglish everywhere, player cards with short bios and badges, ref signals, "say this to the room" lines, jargon chips from the commentary, team shapes and voice input for Ask.
-
-## How it works
-
-**Code decides facts. Groq decides words.**
-
-- Every fact on screen (score, minute, who, xG, distances, fantasy points, the stakes) is computed from StatsBomb data in TypeScript. Rule sentences are hand-written templates, because models paraphrased offside and handball wrongly in testing.
-- Groq only rewords: the "what happened" sentence on a card, the room's "why", the telestrator narration, the recap and Ask answers. Every number the model writes must appear in the facts it was given, or the line is thrown away.
-- Every AI call has a template fallback and a time budget, so the demo works with no key, no network or an exhausted rate limit. `ROOKIE_OFFLINE=1` proves it.
-- Responses are pre-generated by `npm run warm` into `data/explain.cache.json`, so a live demo hits the cache first.
-
-### Models (all on Groq)
-
-| Job | Chain (falls through on rate limit) |
+| StatsBomb 360 Telestrator (`Explain it`) | Fantasy Lens (approx. Dream11 points) |
 |---|---|
-| Telestrator scripts, recap (JSON) | `openai/gpt-oss-120b` |
-| One-line card, room and stakes text | `qwen/qwen3.8-27b` → `openai/gpt-oss-120b` |
-| Ask (streamed) | `openai/gpt-oss-120b` → `qwen/qwen3.8-27b` |
-| Commentary transcript (offline) | `whisper-large-v3-turbo` |
-| Voice, mic, translation (Sarvam) | `bulbul:v3` TTS, `saaras:v4` STT, `mayura:v1` translate. Every line is cached by its text, so each is paid for once. Without `SARVAM_API_KEY` the browser's own voice and mic are used and the Indian-language options are hidden. |
+| ![Telestrator](docs/screenshots/telestrator.png) | ![Fantasy Lens](docs/screenshots/fantasy.png) |
 
-`gpt-oss-20b` was tested and left out: it ignored the Hinglish setting and made up details. Config lives in `config/models.ts`.
+## Architecture
 
-### The data pipeline (`scripts/`)
+### Runtime & AI Guardrail Pipeline
 
-The highlight is matched to the full match minute by reading the broadcast clock.
+Code computes every fact (score, clock, xG, distances, stakes, mood, fantasy points). LLMs only rephrase facts into natural speech and are constrained by strict JSON schemas, a numeric hallucination check (`numbersOk`), per-route time budgets, warmed caches, and deterministic template fallbacks.
 
-1. `fetch_statsbomb.py` downloads the open data for the match (events, lineups, 360 freeze frames) and writes trimmed JSON to `data/`.
-2. `extract_frames.py` and `ocr_clock.py` sample the local highlight at 2 fps, crop the scoreboard clock and read it with Tesseract (825 of 826 clock frames read).
-3. `build_segments.py` turns clock readings into segments: runs where `match clock - video time` is constant are live play, gaps are replays. `data/overrides.json` covers the shootout, which has no clock.
-4. `build_moments.py` classifies events into moments (79), attaches freeze frames, passing chains and the times to pause for Call it.
-5. `build_series.py` builds the tension and momentum curves.
-6. `transcribe.py` (Whisper) and `jargon.py` find commentary jargon. `player_bios.py` drafts bios. Both drafts were checked and rewritten by hand into `data/jargon.json` and `data/players.json`.
+```mermaid
+flowchart LR
+  subgraph Client["Client (/watch)"]
+    P["Video / YouTube / TrackerPitch"]
+    DS["DataSource (HighlightSource)"]
+    ENG["Match Engine (state, mood, stakes, fantasy, depth)"]
+    UI["Watch UI (Moments, Telestrator, Ask, Fantasy, Fan Dex)"]
+    P --> DS --> ENG --> UI
+  end
 
-The video is never hosted or re-uploaded. The local file is only used for this preprocessing.
+  subgraph Server["Next.js API Routes"]
+    API["/api/line · /api/explain · /api/ask · /api/recap"]
+    CACHE["Memory + Warmed Cache (data/explain.cache.json)"]
+    GUARD["Validator (JSON Schema + numbersOk + sentence check)"]
+    TPL["Deterministic Templates (ROOKIE_OFFLINE=1 fallback)"]
+    API --> CACHE
+    CACHE -- miss --> GROQ["Groq (gpt-oss-120b / qwen3.8-27b)"]
+    GROQ --> GUARD
+    GUARD -- reject / timeout --> TPL
+    GUARD -- pass --> CACHE
+  end
 
-### Player data (`data/player_db.json.gz`, `data/photos.json`)
+  subgraph Voice["Multilingual Voice & Translation"]
+    SARVAM["Sarvam AI (bulbul:v3 TTS · saaras:v4 STT · mayura:v1 Translate)"]
+    KV["KV Store (Upstash Redis / FileStore)"]
+    SARVAM <--> KV
+  end
 
-- `scripts/build_player_db.py` keeps the top 3,000 players by peak market value from the open Transfermarkt dataset ([transfermarkt-datasets](https://github.com/dcaribou/transfermarkt-datasets), CC0): profile, plus appearances folded into one row per player per month. Monthly rows let a card count only games before the match date. About 1 MB gzipped, read only by `/api/player`. Players are matched by name (accents ignored, the StatsBomb short name as a second key) and their club or country on match day.
-- Photos are API-Football's. Indexed matches already use API-Football player ids; `scripts/map_featured_photos.ts` pairs the final's StatsBomb ids with API-Football's by team and shirt number (2 requests, once).
-- `scripts/reindex_cached.ts` rebuilds indexed matches from cached Gemini and API-Football answers, with the network blocked, so changes to merging (like card reasons, venue and referee) reach old matches for free.
+  UI <--> API
+  UI <--> SARVAM
+```
 
-### Plugging in a live feed
+### Any-Match YouTube Indexing Pipeline (`POST /api/index`)
 
-`lib/feed.ts` defines the only thing the UI needs:
+Any public football highlight (up to 15 minutes) is normalized into the exact same `MatchBundle` schema as the featured final. Jobs execute asynchronously via Next.js `after()` (`maxDuration = 300`) and cache permanently by YouTube video ID.
+
+```mermaid
+flowchart TD
+  URL["YouTube URL (watch / youtu.be / Shorts)"] --> CHK["1. Validate via oEmbed + duration check (max 15m)"]
+  CHK --> GEM["2. Gemini video pass (teams, kits, clock OCR, moments, positions)"]
+  GEM --> ZOD["Zod schema validation + retry + confidence filter (0.5+)"]
+  ZOD --> APIF["3. API-Football lookup (H2H, score orientation, events, lineups, stats)"]
+  APIF --> MERGE["4. Timestamp merge (within 2m or 20s video window)"]
+  MERGE --> LOC{"Unplaced key events?"}
+  LOC -- yes --> GEM2["Targeted Gemini locate pass"]
+  GEM2 --> BUNDLE
+  LOC -- no --> BUNDLE["5. Build segments, tension/momentum series, generic fantasy ledger"]
+  BUNDLE --> STORE["Persist MatchBundle in Redis / KV at /watch/yt-{videoId}"]
+```
+
+If API-Football has no fixture match or quota is exhausted, the pipeline degrades gracefully to Gemini-detected events (`confidence >= 0.7`), labels them as AI-detected in the UI, and instructs Groq to hedge phrasing.
+
+## Key Capabilities
+
+- **Adaptive Moment Feed**: Events render in sync with playback (`buildFeed`), collapsing highlight time jumps into expandable "Between the cuts" gaps. Explanations shorten automatically (`full` -> `short` -> `headline`) as concepts enter the user's `localStorage` Fan Dex.
+- **Telestrator (`Explain it`)**: Pauses playback and renders a top-down SVG pitch with stepped audio narration. Supports three fidelity modes (`real` StatsBomb 360 positions, `approx` Gemini video-reconstructed positions, or `schematic`). Measured distances are rejected unless `quality === "real"`.
+- **Spoiler-Free Ask (`POST /api/ask`)**: Streams answers strictly from `stateFromMatchT(mx, matchT)` with 3-turn conversation memory. Emits clickable replay tags (`[#moment-id]`) that jump playback to the referenced event.
+- **Match State & Social Context**: Team-perspective Room Meter, scrubbable tension curve, momentum bar, LivingPitch, stakes calculator (league, knockout, two-legged aggregate, extra time, shootout), pre-penalty Call It prompts, and "In the room" lines.
+- **Fantasy Lens**: Live approximate Dream11 points table (`config/fantasy_points.ts`), per-moment point swings, and per-player point breakdowns.
+- **Player Cards (`/api/player`)**: Cut-out photos (API-Football) and match-day-filtered career stats from a ~1 MB gzipped Transfermarkt CC0 dataset (`data/player_db.json.gz`), preventing future-season spoilers.
+- **Indian Languages & Voice**: English, Hinglish, and 10 Indian scripts via Sarvam AI (TTS, STT with match player-name keyterms, colloquial translation), cached by content hash in KV. Falls back to Web Speech API when `SARVAM_API_KEY` is absent.
+- **Embed Fallback**: When YouTube blocks external embedding (e.g., FIFA `agrGb25mJzs`), `Player` switches automatically to `TrackerPitch`, running the match clock over a live halftone StatsBomb pitch.
+
+## Model Routing & Guardrails
+
+Config lives in [config/models.ts](config/models.ts).
+
+| Workload | Provider & Model Chain | Budget | Guardrails |
+|---|---|---|---|
+| Telestrator scripts, full-time recap | Groq: `openai/gpt-oss-120b` | 6-8s | Strict JSON schema, element ID validation, `numbersOk`, template fallback |
+| Moment cards, room mood, stakes | Groq: `qwen/qwen3.8-27b` -> `openai/gpt-oss-120b` | 3s | Sentence completeness check, `numbersOk`, warmed cache, template fallback |
+| Streaming Ask Q&A | Groq: `openai/gpt-oss-120b` -> `qwen/qwen3.8-27b` | 8s | Context clipped to `matchT`, per-IP sliding-window rate limit, deterministic fallback |
+| Highlight video indexing | Gemini: `gemini-3.5-flash` (+ fallback chain) | 225s total | Zod validation with error-carrying retry, duration cap (`900s`), 3 jobs/hr/IP |
+| Offline commentary transcript | Groq: `whisper-large-v3-turbo` | offline | Used once during preprocessing (`scripts/transcribe.py`) |
+| Indian TTS / STT / Translation | Sarvam: `bulbul:v3` / `saaras:v4` / `mayura:v1` | 12-20s | Content-hash KV cache, browser speech fallback |
+
+**Hallucination guard (`lib/groq.ts`):** `numbersOk(out, source)` extracts all digits from model output and rejects any response containing a number absent from the structured facts payload. Rule definitions (offside, handball, VAR) are deterministic templates rather than LLM generations.
+
+## Live Feed Extensibility
+
+The UI depends solely on `DataSource` in [lib/feed.ts](lib/feed.ts):
 
 ```ts
 export interface DataSource {
@@ -79,47 +107,60 @@ export interface DataSource {
 }
 ```
 
-`HighlightSource` implements it by mapping video time to match time through the segments. A live provider (StatsBomb Live, Opta, a Dream11 internal feed) would implement the same two methods by turning incoming events into `Moment`s with the same classifier as `build_moments.py`. Nothing in the UI or the API routes changes.
+`HighlightSource` maps video timestamps to match time via broadcast-clock segments. Swapping in a live socket provider (Opta, StatsBomb Live, or an internal Dream11 feed) requires implementing those two methods and feeding incoming events through the existing moment classifier; UI components and API routes stay unchanged.
 
-### Any match: indexing a YouTube highlight
+## Featured Match Data Pipeline (`scripts/`)
 
-The landing page also takes any public football highlight link (up to 15 minutes). Indexing turns it into the same `MatchBundle` the featured final is built into, so every screen works on it; features whose data is missing (xG, jargon, real positions) hide instead of guessing.
+Preprocesses the 2022 World Cup Final into `data/*.json` (local video is never hosted or committed):
 
-1. **Check the link** (`lib/index/youtube.ts`): watch, youtu.be and Shorts links; public via oEmbed; length via the YouTube Data API or the watch page, 15 minutes at most.
-2. **Watch it** (`lib/index/gemini.ts`): Gemini reads the YouTube URL directly (nothing is downloaded) and returns teams, kit colours, broadcast clock readings and key moments as JSON checked by zod, with one retry carrying the validation error. Moments past the end, under 0.5 confidence, or repeated within 8 s are dropped. When a model is overloaded the next one in `GEMINI.fallbacks` is tried, inside a 225 s budget.
-3. **Find the match** (`lib/index/apifootball.ts`, `teams.ts`): team search, head-to-head list, pick by score in the highlight's orientation and the competition, then events, lineups and stats. Format comes from the round name (`league`, `knockout`, `knockout_two_legs` with leg and aggregate, `unknown`). Every response is cached forever (free plan: 100 requests a day).
-4. **Line up the moments** (`lib/index/merge.ts`, `segments.ts`, `series.ts`): API-Football says what happened, Gemini says when it is on screen. A Gemini moment within 2 match minutes (or 20 s of video) of an API event gives that event its video time. Gemini-only offsides, chances, saves and VAR checks stay at confidence 0.6+; goals and cards API-Football doesn't have are dropped. No fixture found: Gemini's moments at 0.7+, marked "AI-detected events", and Groq is told to hedge them. Segments come from the clock readings; when the broadcast shows little clock, goals and cards paired in order with API-Football's minutes stand in for readings.
+1. `fetch_statsbomb.py`: Pulls StatsBomb open events, lineups, and 360 freeze frames.
+2. `extract_frames.py` + `ocr_clock.py`: Samples local highlight at 2 fps and OCRs the scoreboard clock via Tesseract (825/826 frames read).
+3. `build_segments.py`: Infers live-play segments vs. replays from `match_clock - video_time` continuity (`data/overrides.json` handles the clockless shootout).
+4. `build_moments.py` + `build_series.py`: Classifies 79 moments, attaches freeze frames, passing chains, Call It pauses, tension, and momentum series.
+5. `transcribe.py` + `jargon.py` + `build_player_db.py`: Extracts commentary jargon (Whisper) and builds the Transfermarkt player database (`data/player_db.json.gz`).
 
-`POST /api/index {url}` answers `{bundleId}` for a match already indexed (cached by video id, forever) or `{jobId}`; `GET /api/index/{jobId}` gives the step and progress, `DELETE` cancels. The job runs after the response with `after()` (`maxDuration = 300`). New jobs are limited to 3 an hour per IP. Indexed matches open at `/watch/yt-<videoId>`. Player bios for them are one Groq line from known facts only, made on first open and cached (`/api/bio`).
+## Repository Layout
 
-The telestrator has three modes: real StatsBomb positions (featured), approximate positions Gemini read off the video ("reconstructed from video"), or a schematic ("illustration"). Groq is told which, and scripts quoting measured distances are rejected unless positions are real.
+```text
+app/
+  page.tsx                 # Landing page, WatchModal, IndexBox
+  watch/[id]/page.tsx      # Unified watch view (featured + indexed matches)
+  api/                     # line, explain, ask, recap, index, player, tts, stt, translate, matches
+components/                # Player, Telestrator, MomentCard, AskPanel, FantasyLens, LivingPitch, TrackerPitch
+config/                    # models.ts, concepts.ts, fantasy_points.ts, video.ts
+lib/                       # Deterministic match engine (clock, state, mood, stakes, fantasy, feed, scenes)
+lib/index/                 # YouTube validation, Gemini indexer, API-Football client, merge & series builders
+scripts/                   # Offline StatsBomb, OCR clock sync, Whisper, Transfermarkt, cache warmer
+data/                      # Precomputed WC22 match data, warmed AI cache, player DB
+tests/                     # Vitest suites (132 tests)
+```
 
-### About the video
-
-The official FIFA highlight (`agrGb25mJzs`) blocks embedding on other sites. When the embed fails, Rookie switches to **match tracker** mode: the same clock runs on its own and the video area shows each moment on a pitch drawn from real positions, with a link to play the highlight alongside. Every feature works in both modes. In development the local file can be used instead (`NEXT_PUBLIC_LOCAL_VIDEO`), and `?player=youtube|local|tracker` forces a mode.
-
-## Setup
+## Local Setup & Verification
 
 ```bash
 npm install
-cp .env.example .env.local      # add GROQ_API_KEY (optional, templates work without it); GEMINI_API_KEY and API_FOOTBALL_KEY for any-match indexing; SARVAM_API_KEY for Indian languages and voice
+cp .env.example .env.local
 npm run dev
 ```
 
-Checks: `npm test` (`tests/core.test.ts`: clock, state, stakes, mood, fantasy, depth rules, feed, telestrator, Ask fallback, number guard on the featured final; `tests/index.test.ts`: link parsing, clock parsing, sparse segments, fixture matching, format detection, the merge with and without API-Football, and an indexed match run through state and stakes) and `npm run typecheck`.
+### Environment Variables (`.env.example`)
 
-Rebuilding the data (needs Python 3.12+, ffmpeg, Tesseract and the highlight saved as `wc2022.mp4`):
+- `GROQ_API_KEY`: Optional. Without it (or with `ROOKIE_OFFLINE=1`), warmed cache and deterministic templates serve the entire app.
+- `GEMINI_API_KEY`, `API_FOOTBALL_KEY`: Enable "Bring your own match" YouTube highlight indexing.
+- `KV_REST_API_URL`, `KV_REST_API_TOKEN`: Upstash Redis / Vercel KV for indexed bundles, jobs, and Sarvam caches (falls back to `.cache/kv` locally).
+- `SARVAM_API_KEY`: Enables 10 Indian languages, Indian TTS voices, and multilingual voice STT.
+- `NEXT_PUBLIC_LOCAL_VIDEO`: Set to `1` in dev to play local `wc2022.mp4` via `/api/dev-video`; use `?player=youtube|local|tracker` to force a backend.
+
+### Checks & Utilities
 
 ```bash
-uv venv .venv && uv pip install -r scripts/requirements.txt
-.venv/bin/python scripts/fetch_statsbomb.py
-.venv/bin/python scripts/extract_frames.py && .venv/bin/python scripts/ocr_clock.py
-.venv/bin/python scripts/build_segments.py && .venv/bin/python scripts/build_moments.py && .venv/bin/python scripts/build_series.py
-BASE=http://localhost:3000 npm run warm    # with the dev server running
+npm test          # 132 Vitest tests (engine, indexer, flags, penalty, UI)
+npm run typecheck # tsc --noEmit
+npm run warm      # Pre-populate data/explain.cache.json against running server
 ```
 
-## Notes
+## Attribution
 
-- Fantasy points are **approximate Dream11 points** (`config/fantasy_points.ts`), based on Dream11's published football scoring and labelled as approximate in the UI.
-- Ask and indexing are rate limited per IP. Preferences and what you've learned live in `localStorage`; the server keeps only indexed matches, job status and cached API responses.
-- Data: [StatsBomb open data](https://github.com/statsbomb/open-data) for the featured final; [API-Football](https://www.api-football.com/) and Gemini for indexed matches. Built with Next.js, Tailwind, Motion and Groq.
+- Match data: [StatsBomb Open Data](https://github.com/statsbomb/open-data) (featured final), [API-Football](https://www.api-football.com/) (indexed matches).
+- Player history: [Transfermarkt Datasets](https://github.com/dcaribou/transfermarkt-datasets) (CC0).
+- Fantasy scoring: Approximate Dream11 football point rules (`config/fantasy_points.ts`), labeled as approximate in the UI.

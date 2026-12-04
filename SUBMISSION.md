@@ -1,9 +1,7 @@
-**Rookie: an AI pundit for football fans who are new to the game**
+**Rookie: Real-time AI companion for new football fans**
 
-New fans watch big matches confused: offside, VAR, extra time and shootouts all assume you already know. Rookie sits beside the 2022 World Cup final and explains each moment as it happens, in English or Hinglish.
+**Problem:** New fans watching a live match feel left out. Broadcast commentary assumes you already know offside, VAR, xG, extra time, and fantasy scoring, while looking rules up mid-game breaks the flow or spoils play.
 
-Moment cards say what happened and why it matters. "Explain it" freezes the play on a drawn pitch built from real StatsBomb positions and walks through it out loud. A room meter, a heartbeat line and a stakes panel show how the match feels and what each team needs. Call it lets you guess before penalties. Ask answers anything without spoilers. The fantasy lens shows approximate Dream11 points. Rookie learns what you understand, shortens its explanations, and fills your Fan Dex.
+**Solution:** Rookie sits beside the match and explains key moments without spoilers. Moment cards explain what happened and why it matters, then shorten as you learn (tracked in Fan Dex). "Explain it" pauses on a top-down pitch built from real StatsBomb 360 positions and narrates the play step by step. A mood meter, tension scrubber, stakes panel, Call It predictions, spoiler-free Ask Q&A, and an approximate Dream11 fantasy lens run in English, Hinglish, or 10 Indian languages with voice. It demos on the 2022 World Cup final and any YouTube highlight; a `DataSource` interface swaps in a live feed with zero UI changes.
 
-Code decides every fact; Groq only chooses the words. gpt-oss-120b writes the telestrator scripts, Ask answers and the recap, Qwen3 27B writes the short lines in both languages, and Whisper transcribed the commentary for jargon. Any number the model invents is rejected, and every AI output has a template fallback, so the demo never breaks.
-
-A `DataSource` interface means a live feed replaces the highlight without touching the UI.
+**AI tools:** Code computes all facts; models only phrase output, backed by a numeric hallucination guard and template fallbacks. Groq (`gpt-oss-120b`, `qwen/qwen3.8-27b`, `whisper-large-v3-turbo`) powers scripts, Ask, and captions; Gemini indexes YouTube highlights with API-Football; Sarvam AI (`bulbul:v3`, `saaras:v4`, `mayura:v1`) powers Indian voice and translation.
