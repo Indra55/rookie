@@ -1,9 +1,9 @@
 "use client";
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from "react";
-import { USE_LOCAL_VIDEO } from "@/config/video";
+import { LOCAL_VIDEO_SRC, USE_LOCAL_VIDEO } from "@/config/video";
 import { useMatch } from "@/lib/useMatch";
 
-export interface PlayerHandle { time(): number; play(): void; pause(): void; seek(t: number): void; paused(): boolean }
+export interface PlayerHandle { time(): number; play(): void; pause(): void; seek(t: number): void; paused(): boolean; video(): HTMLVideoElement | null }
 type Mode = "local" | "youtube" | "tracker";
 
 declare global {
@@ -66,6 +66,7 @@ export const Player = forwardRef<PlayerHandle, { onMode?: (m: Mode) => void; chi
   }, [mode, VIDEO.youtubeId]);
 
   useImperativeHandle(ref, () => ({
+    video() { return mode === "local" ? video.current : null; },
     time() {
       if (mode === "local") return video.current?.currentTime ?? 0;
       if (mode === "youtube") return yt.current?.getCurrentTime?.() ?? 0;
@@ -96,7 +97,7 @@ export const Player = forwardRef<PlayerHandle, { onMode?: (m: Mode) => void; chi
 
   return (
     <div className="relative aspect-video w-full overflow-hidden rounded-2xl bg-black ring-1 ring-white/10">
-      {mode === "local" && <video ref={video} src="/api/dev-video" className="size-full" controls playsInline preload="auto" />}
+      {mode === "local" && <video ref={video} src={LOCAL_VIDEO_SRC} className="size-full" controls playsInline preload="auto" />}
       {mode === "youtube" && <div ref={host} className="absolute inset-0 [&>iframe]:size-full" />}
       {mode === "tracker" && (tracker ?? <TrackerNotice />)}
       {children}
@@ -109,10 +110,10 @@ export function TrackerNotice() {
   return (
     <div className="chalk-grid absolute inset-0 grid place-items-center bg-turf p-6 text-center">
       <div className="max-w-md">
-        <p className="label">Match tracker mode</p>
+        <p className="label text-heat">YouTube embedding disabled by channel</p>
         <p className="mt-2 text-sm text-mist">
-          The highlight can&apos;t play inside this page, so Rookie is running the match clock on its own. Everything below still works.
-          Want the pictures too? Open <a className="text-chalk underline underline-offset-2" href={`https://www.youtube.com/watch?v=${VIDEO.youtubeId}`} target="_blank" rel="noreferrer">the highlight on YouTube</a> and press play on both together.
+          This YouTube channel blocks playback on external sites, so Rookie is running the match clock on its own. Everything below still works.
+          Want the video too? Open <a className="text-chalk underline underline-offset-2" href={`https://www.youtube.com/watch?v=${VIDEO.youtubeId}`} target="_blank" rel="noreferrer">the highlight on YouTube</a> and press play on both together.
         </p>
       </div>
     </div>

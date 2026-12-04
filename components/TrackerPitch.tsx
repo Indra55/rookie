@@ -64,9 +64,11 @@ export function TrackerPitch({ moment, lang, clock }: { moment: Moment | null; l
         <span className="font-mono text-lg font-medium tabular">{clock}</span>
       </div>
       <p className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 to-transparent p-3 text-center text-xs text-mist">
-        {lang === "hi" ? "Yeh highlight is page mein nahi chal sakta. " : "This highlight can't play inside the page. "}
+        {lang === "hi"
+          ? "Is YouTube channel ne external embedding band kar rakhi hai — Rookie match tracker chala raha hai. "
+          : "This YouTube channel disabled external embedding, so Rookie switched to Match Tracker mode. "}
         <a className="text-chalk underline underline-offset-2" href={`https://www.youtube.com/watch?v=${mx.video.youtubeId}`} target="_blank" rel="noreferrer">
-          {lang === "hi" ? "YouTube pe saath mein chalao" : "Play it on YouTube alongside"}
+          {lang === "hi" ? "YouTube pe saath mein chalao" : "Open video on YouTube"}
         </a>
       </p>
     </div>

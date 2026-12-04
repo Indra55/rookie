@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { CONCEPTS, type ConceptId } from "@/config/concepts";
 import { Pitch, TEAM_FILL, TEAM_RING } from "./Pitch";
-import { speak, stopSpeech } from "@/lib/speech";
+import { preload, speak, stopSpeech, translateNow, useTr, voiceOf } from "@/lib/voice";
 import { useMatch } from "@/lib/useMatch";
 import type { El, Scene, Script } from "@/lib/scenes";
 import type { Lang, Moment, Prefs, Team, XY } from "@/lib/types";
@@ -43,16 +43,25 @@ export function Telestrator({ moment, prefs, known, muted, onMute, onClose, onLe
     if (!data || !playing || done) return;
     const s = steps[step];
     if (!s) return;
-    const sp = speak(s.say, prefs.lang, muted);
-    speech.current = sp;
-    let live = true;
-    sp.done.then(() => {
+    let live = true, cancel = () => {};
+    const voice = voiceOf(prefs);
+    // in an Indian language the line is translated first; the next one is fetched while this one plays
+    void translateNow(s.say, prefs.tongue).then((line) => {
       if (!live) return;
-      if (step < steps.length - 1) setTimeout(() => live && setStep((i) => i + 1), 350);
-      else finish();
+      const sp = speak(line, voice, muted);
+      speech.current = sp; cancel = sp.cancel;
+      const after = steps[step + 1];
+      if (after && !muted) void translateNow(after.say, prefs.tongue).then((l) => preload(l, voice));
+      sp.done.then(() => {
+        if (!live) return;
+        if (step < steps.length - 1) setTimeout(() => live && setStep((i) => i + 1), 350);
+        else finish();
+      });
     });
-    return () => { live = false; sp.cancel(); };
-  }, [data, step, playing, muted, done, prefs.lang, steps, finish]);
+    return () => { live = false; cancel(); };
+    // prefs is read for its language only
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [data, step, playing, muted, done, prefs.lang, prefs.tongue, steps, finish]);
 
   useEffect(() => () => stopSpeech(), []);
   useEffect(() => {
@@ -72,6 +81,7 @@ export function Telestrator({ moment, prefs, known, muted, onMute, onClose, onLe
 
   const visible = useMemo(() => new Set(steps.slice(0, step + 1).flatMap((s) => s.show)), [steps, step]);
   const focus = steps[step]?.focus ?? null;
+  const caption = useTr(steps[step]?.say ?? "", prefs.tongue);
   const attack: Team = data?.scene.attack ?? moment.team ?? "home";
   const hi = prefs.lang === "hi";
   const view = data ? viewFor(data.scene) : null;
@@ -124,7 +134,7 @@ export function Telestrator({ moment, prefs, known, muted, onMute, onClose, onLe
             ) : (
               <motion.p key={step} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} aria-live="polite"
                 className="serif min-h-14 text-center text-xl leading-snug sm:text-[26px]">
-                {steps[step]?.say ?? ""}
+                {caption}
               </motion.p>
             )}
           </AnimatePresence>
