@@ -124,7 +124,8 @@ export function RecapCard({ prefs, learned, calls: allCalls, onClose }: { prefs:
 
           {/* the stickers */}
           <div className="mt-[4.5cqw] flex shrink-0 items-baseline justify-between">
-            <p className="display text-[4.4cqw] font-extrabold uppercase leading-none">{hi ? "Aaj ke stickers" : "Stickers I earned"}</p>
+            {/* the condensed face narrows spaces too: without this, "STICKERS I EARNED" reads as one word */}
+            <p className="display text-[4.4cqw] font-extrabold uppercase leading-none [word-spacing:.14em]">{hi ? "Aaj ke stickers" : "Stickers I earned"}</p>
             <p className="label text-[2.2cqw] tabular">{learned.length} {hi ? "naye rules" : learned.length === 1 ? "new rule" : "new rules"}</p>
           </div>
           {shown.length ? (
@@ -157,7 +158,9 @@ export function RecapCard({ prefs, learned, calls: allCalls, onClose }: { prefs:
               <p className="display text-[7cqw] font-black leading-none tabular">{right}/{calls.length}</p>
               <div>
                 <p className="label text-[2.1cqw]">{hi ? "Sahi calls" : "Calls right"}</p>
-                <p className="text-[2.6cqw] leading-tight text-chalk/80">
+                {/* serif, like Rookie's lines: html-to-image exports Archivo at normal width with its glyphs spread
+                    apart ("Sharperthan a typical fan"); the condensed, serif and mono faces export cleanly */}
+                <p className="serif whitespace-nowrap text-[2.9cqw] leading-tight text-chalk/80">
                   {calls.length ? (rate >= TYPICAL ? (hi ? "Typical fan se behtar" : "Sharper than a typical fan") : (hi ? "Instinct ban raha hai" : "Instinct warming up")) : (hi ? "Agli baar try karo" : "Try it next time")}
                 </p>
               </div>
