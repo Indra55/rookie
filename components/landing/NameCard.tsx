@@ -21,6 +21,30 @@ const visitorId = () => {
 
 const COUNTED = "rookie.counted";
 
+function clientMeta() {
+  try {
+    const nav = navigator as Navigator & { deviceMemory?: number; userAgentData?: { platform?: string } };
+    const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
+    const screen = typeof window !== "undefined" && window.screen ? `${window.screen.width}x${window.screen.height}` : "";
+    const viewport = typeof window !== "undefined" ? `${window.innerWidth}x${window.innerHeight}` : "";
+    const platform = nav.userAgentData?.platform || nav.platform || "";
+    return {
+      timezone,
+      language: nav.language || "",
+      screen,
+      viewport,
+      platform,
+      cores: typeof nav.hardwareConcurrency === "number" ? nav.hardwareConcurrency : undefined,
+      memoryGb: typeof nav.deviceMemory === "number" ? nav.deviceMemory : undefined,
+      touch: (nav.maxTouchPoints ?? 0) > 0,
+      referrer: typeof document !== "undefined" ? document.referrer.slice(0, 300) : "",
+      path: typeof window !== "undefined" ? window.location.pathname.slice(0, 120) : "",
+    };
+  } catch {
+    return {};
+  }
+}
+
 /**
  * Tell the server who's here. One visit per browser session: the match menu and the watch page both call
  * this, and only the first call in a session counts. `force` (a name just typed) always saves.
@@ -28,7 +52,11 @@ const COUNTED = "rookie.counted";
  */
 export async function reportVisit(name: string, force = false): Promise<string | null> {
   if (!force && sessionStorage.getItem(COUNTED)) return null;
-  const r = await fetch("/api/visitor", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: visitorId(), name }) }).catch(() => null);
+  const r = await fetch("/api/visitor", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ id: visitorId(), name, ...clientMeta() }),
+  }).catch(() => null);
   if (r?.status === 400) return ((await r.json().catch(() => ({}))) as { error?: string }).error ?? "That name didn't work. Try another.";
   if (r?.ok) sessionStorage.setItem(COUNTED, "1");
   return null; // offline or a server hiccup shouldn't keep anyone from the match
