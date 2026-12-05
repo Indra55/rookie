@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
-import { adminPasscode, STATS_COOKIE, verifyPasscode, verifySessionCookie } from "@/lib/statsAuth";
+import { adminPasscode, STATS_COOKIE, verifySessionCookie } from "@/lib/statsAuth";
 import { dailyVisitStats, listVisitors } from "@/lib/visitors";
 import { PasscodeGate, StatsDashboard } from "./StatsClient";
 
@@ -10,16 +10,9 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export default async function StatsPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ [k: string]: string | string[] | undefined }>;
-}) {
+export default async function StatsPage() {
   const jar = await cookies();
-  const { key } = await searchParams;
-  const authed =
-    verifySessionCookie(jar.get(STATS_COOKIE)?.value) ||
-    verifyPasscode(typeof key === "string" ? key : undefined);
+  const authed = verifySessionCookie(jar.get(STATS_COOKIE)?.value);
 
   if (!authed) {
     return <PasscodeGate configured={!!adminPasscode()} />;

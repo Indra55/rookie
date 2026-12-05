@@ -73,10 +73,11 @@ const EXTRA_COLUMNS: [string, string][] = [
 
 function open(): DatabaseSync {
   if (db) return db;
-  const path = process.env.ROOKIE_DB_PATH || join(process.cwd(), ".data", "rookie.db");
+  const path = process.env.ROOKIE_DB_PATH || (process.env.VERCEL ? "/tmp/rookie.db" : join(process.cwd(), ".data", "rookie.db"));
   mkdirSync(dirname(path), { recursive: true });
-  db = new DatabaseSync(path);
-  db.exec(`
+  const conn = new DatabaseSync(path);
+  conn.exec(`
+    PRAGMA busy_timeout = 5000;
     PRAGMA journal_mode = WAL;
     CREATE TABLE IF NOT EXISTS visitors (
       id         TEXT PRIMARY KEY,
@@ -98,13 +99,14 @@ function open(): DatabaseSync {
   `);
 
   const existing = new Set(
-    (db.prepare("PRAGMA table_info(visitors)").all() as { name: string }[]).map((c) => c.name),
+    (conn.prepare("PRAGMA table_info(visitors)").all() as { name: string }[]).map((c) => c.name),
   );
   for (const [col, def] of EXTRA_COLUMNS) {
     if (!existing.has(col)) {
-      db.exec(`ALTER TABLE visitors ADD COLUMN ${col} ${def}`);
+      conn.exec(`ALTER TABLE visitors ADD COLUMN ${col} ${def}`);
     }
   }
+  db = conn;
   return db;
 }
 
@@ -162,9 +164,10 @@ export function recordVisit(id: string, name: string, metaOrUa: string | VisitMe
     .run(id, name, now, path, referrer);
 }
 
-/** Most recent first. */
+/** Most recent first. Spread into plain objects so React RSC can serialize node:sqlite's null-prototype rows. */
 export function listVisitors(): Visitor[] {
-  return open().prepare("SELECT * FROM visitors ORDER BY last_seen DESC").all() as unknown as Visitor[];
+  const rows = open().prepare("SELECT * FROM visitors ORDER BY last_seen DESC LIMIT 1000").all() as unknown as Visitor[];
+  return rows.map((r) => ({ ...r }));
 }
 
 const istDay = (d: Date) =>

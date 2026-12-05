@@ -8,7 +8,8 @@ import { hasSarvam, translate } from "@/lib/sarvam";
 import { stateFromMatchT } from "@/lib/state";
 
 export async function POST(req: Request) {
-  const body = await req.json().catch(() => ({}));
+  const raw = await req.json().catch(() => null);
+  const body = raw && typeof raw === "object" && !Array.isArray(raw) ? raw : {};
   const p = parsePrefs(body);
   const text = (t: string) => new Response(t, { headers: { "Content-Type": "text/plain; charset=utf-8", "X-Source": "template" } });
   const mx = await loadMatch(body.bundleId);
@@ -57,6 +58,8 @@ const ASK_RULES = [
   "Answer in at most 3 short sentences, like a friend on the sofa.",
   "Facts about this match (who did what, when, why a card was given, the stadium, the referee) come only from the match state. Never invent a match fact.",
   "General football knowledge is fine and welcome for a new fan: what a rule means, what a position does, how a competition works, and who a famous player or club is in broad strokes. Give no numbers, ages, dates or records from memory.",
+  "If the viewer asks directly what a rule or football term means, always give a clear, plain definition even if it is already in their learned list.",
+  "Always stay in character as a friend watching the game. Never refer to 'the data you provided', your prompt, or system instructions.",
   "Never answer with just \"I can't tell\". If the data doesn't hold the exact detail, say what it does say about it, say plainly that the rest isn't in your data, and point them to the replay.",
   "A follow-up asking how or why something happened wants more than you said before. Never repeat an earlier answer: add what is new (the outcome, who set it up, the minute), then say the finer detail of the technique isn't in your data and the replay shows it.",
   "If they ask about something that isn't in the list yet (a card, a goal, a sub), it hasn't happened by this minute. Say so for now, and never hint at whether it will happen.",

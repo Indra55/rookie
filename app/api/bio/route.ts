@@ -10,7 +10,8 @@ import { store } from "@/lib/store";
  * name, team, position, shirt number, competition. No trivia the model might have made up.
  */
 export async function POST(req: Request) {
-  const body = await req.json().catch(() => ({}));
+  const raw = await req.json().catch(() => null);
+  const body = raw && typeof raw === "object" && !Array.isArray(raw) ? raw : {};
   const lang = body.lang === "hi" ? "hi" : "en";
   const mx = await loadMatch(body.bundleId);
   const p = mx?.player(Number(body.playerId));

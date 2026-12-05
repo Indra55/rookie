@@ -4,7 +4,8 @@ import { hasSarvam, isVoiceLang, SarvamError, speech } from "@/lib/sarvam";
 /** A line read out in an Indian voice, as MP3. 503 without a key: the browser then uses its own voice. */
 export async function POST(req: Request) {
   if (!hasSarvam()) return new Response(null, { status: 503 });
-  const body = await req.json().catch(() => ({}));
+  const raw = await req.json().catch(() => null);
+  const body = raw && typeof raw === "object" && !Array.isArray(raw) ? raw : {};
   const text = String(body.text ?? "").trim().slice(0, 600);
   const lang = isVoiceLang(body.lang) ? body.lang : "en-IN";
   if (!text) return new Response(null, { status: 400 });

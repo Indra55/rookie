@@ -4,7 +4,8 @@ import { hasSarvam, isVoiceLang, translate } from "@/lib/sarvam";
 /** English lines -> the viewer's language. Lines that fail come back untouched, so the page never goes blank. */
 export async function POST(req: Request) {
   if (!hasSarvam()) return Response.json({ out: null }, { status: 503 });
-  const body = await req.json().catch(() => ({}));
+  const raw = await req.json().catch(() => null);
+  const body = raw && typeof raw === "object" && !Array.isArray(raw) ? raw : {};
   const to = body.to;
   const texts: string[] = Array.isArray(body.texts) ? body.texts.filter((t: unknown): t is string => typeof t === "string").slice(0, 24) : [];
   if (!isVoiceLang(to) || !texts.length) return Response.json({ out: [] }, { status: 400 });

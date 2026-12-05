@@ -13,7 +13,8 @@ import { clean } from "@/lib/scenes";
 const SHOOTOUT = new Set(["shootout", "kick_to_win", "kick_to_survive", "over"]);
 
 export async function POST(req: Request) {
-  const body = await req.json().catch(() => ({}));
+  const raw = await req.json().catch(() => null);
+  const body = raw && typeof raw === "object" && !Array.isArray(raw) ? raw : {};
   const mx = await loadMatch(body.bundleId);
   if (!mx) return Response.json({ line: "", source: "none" });
   const p = parsePrefs(body);

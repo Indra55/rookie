@@ -7,12 +7,17 @@ import { useSyncExternalStore } from "react";
  */
 const KEY = "rookie.name";
 const EVENT = "rookie:name";
+let memName: string | null = null;
 
-export const savedName = (): string | null => (typeof window === "undefined" ? null : localStorage.getItem(KEY));
+export const savedName = (): string | null => {
+  if (typeof window === "undefined") return null;
+  try { return localStorage.getItem(KEY) ?? memName; } catch { return memName; }
+};
 
 export function saveName(name: string) {
-  localStorage.setItem(KEY, name);
-  window.dispatchEvent(new Event(EVENT));
+  memName = name;
+  try { localStorage.setItem(KEY, name); } catch { /* private browsing / restricted storage */ }
+  if (typeof window !== "undefined") window.dispatchEvent(new Event(EVENT));
 }
 
 const subscribe = (cb: () => void) => {

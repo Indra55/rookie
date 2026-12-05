@@ -23,7 +23,8 @@ const QUALITY = {
 };
 
 export async function POST(req: Request) {
-  const body = await req.json().catch(() => ({}));
+  const rawBody = await req.json().catch(() => null);
+  const body = rawBody && typeof rawBody === "object" && !Array.isArray(rawBody) ? rawBody : {};
   const mx = await loadMatch(body.bundleId);
   if (!mx) return Response.json({ error: "unknown match" }, { status: 404 });
   const m = momentOrNull(mx, body.momentId);

@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import { Archivo, IBM_Plex_Mono, Newsreader } from "next/font/google";
 import { DOT_PCT, HEART, MiniPitch } from "./MiniPitch";
 import "./themes.css";
 
-export const metadata: Metadata = { title: "Rookie: design directions" };
+export const dynamic = "force-dynamic";
+export const metadata: Metadata = { title: "Rookie: design directions", robots: { index: false, follow: false } };
 
 const archivo = Archivo({ variable: "--f-archivo", subsets: ["latin"], axes: ["wdth"] });
 const newsreader = Newsreader({ variable: "--f-news", subsets: ["latin"], axes: ["opsz"], style: ["normal", "italic"] });
@@ -48,6 +50,7 @@ const OPTIONS = [
 ] as const;
 
 export default function Page() {
+  if (process.env.NODE_ENV === "production") notFound();
   return (
     <main className={`${archivo.variable} ${newsreader.variable} ${plex.variable} th-page`}>
       <header className="th-intro">

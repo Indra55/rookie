@@ -9,7 +9,8 @@ import { scoreLine, stateFromMatchT } from "@/lib/state";
 import { clean } from "@/lib/scenes";
 
 export async function POST(req: Request) {
-  const body = await req.json().catch(() => ({}));
+  const raw = await req.json().catch(() => null);
+  const body = raw && typeof raw === "object" && !Array.isArray(raw) ? raw : {};
   const mx = await loadMatch(body.bundleId);
   const p = parsePrefs(body);
   if (!mx) return Response.json({ why: "", source: "none" });

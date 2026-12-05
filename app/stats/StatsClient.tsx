@@ -97,7 +97,7 @@ export function PasscodeGate({ configured }: { configured: boolean }) {
         <p className="serif mt-3 text-sm text-mist">
           {configured
             ? "Passcode-protected visitor and device analytics."
-            : "Set ROOKIE_ADMIN_KEY in .env.local to unlock this page."}
+            : "Stats access is not configured on this server."}
         </p>
 
         <form onSubmit={submit} className="mt-7 space-y-3">
