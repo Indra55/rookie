@@ -69,6 +69,12 @@ export function RecapCard({ prefs, learned, calls: allCalls, onClose }: { prefs:
   const shown = learned.length > 6 ? learned.slice(0, 5) : learned.slice(0, 6);
   const more = learned.length - shown.length;
 
+  useEffect(() => {
+    const k = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
+    window.addEventListener("keydown", k);
+    return () => window.removeEventListener("keydown", k);
+  }, [onClose]);
+
   async function share() {
     if (!ref.current) return;
     setSharing(true);
@@ -89,13 +95,13 @@ export function RecapCard({ prefs, learned, calls: allCalls, onClose }: { prefs:
   return (
     <div className="fixed inset-0 z-[70] grid place-items-center overflow-y-auto bg-black/85 p-3" onClick={onClose}>
       {/* as big as the screen allows: full width on a phone, limited by height on a laptop */}
-      <motion.div initial={{ scale: 0.96, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} onClick={(e) => e.stopPropagation()}
+      <motion.div role="dialog" aria-modal="true" aria-label="Match recap" initial={{ scale: 0.96, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} onClick={(e) => e.stopPropagation()}
         className="w-full max-w-[560px]" style={{ width: "min(100%, calc((100dvh - 6.5rem) * 0.8))" }}>
         <div ref={ref} className="relative overflow-hidden rounded-2xl border hair bg-black [container-type:inline-size]" style={{ aspectRatio: "1080 / 1350" }}>
           {/* padding lives on this inner layer: on the container itself, cqw would measure some outer element instead */}
-          <div className="absolute inset-0 flex flex-col px-[5.5cqw] pb-[5cqw] pt-[5.5cqw]">
+          <div className="absolute inset-0 flex flex-col px-[5.5cqw] pb-[4.5cqw] pt-[5cqw]">
           {/* whose day */}
-          <div className="flex items-center justify-between">
+          <div className="flex shrink-0 items-center justify-between">
             <p className="label text-[2.4cqw] text-chalk!">{who}</p>
             <svg viewBox="0 0 24 24" className="size-[5cqw]" aria-hidden>
               <circle cx="12" cy="12" r="11" fill="#f1efe9" />
@@ -105,31 +111,31 @@ export function RecapCard({ prefs, learned, calls: allCalls, onClose }: { prefs:
           </div>
 
           {/* the scoreboard */}
-          <div className="relative mt-[3.5cqw] shrink-0 overflow-hidden rounded-[3cqw] bg-turf-2">
+          <div className="relative mt-[3cqw] shrink-0 overflow-hidden rounded-[3cqw] bg-turf-2">
             <div className="flex h-[1.1cqw]" aria-hidden><i className="flex-1 bg-home" /><i className="flex-1 bg-away" /></div>
-            <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-[2cqw] px-[4cqw] pt-[4.5cqw]">
+            <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-[2cqw] px-[4cqw] pt-[3.8cqw]">
               {(["home", "away"] as const).map((t, i) => (
-                <div key={t} className={`flex min-w-0 flex-col items-center gap-[1.6cqw] ${i ? "order-3" : ""}`}>
-                  <div className="grid h-[13cqw] place-items-center"><Badge team={mx.info[t]} side={t} /></div>
+                <div key={t} className={`flex min-w-0 flex-col items-center gap-[1.4cqw] ${i ? "order-3" : ""}`}>
+                  <div className="grid h-[12cqw] place-items-center"><Badge team={mx.info[t]} side={t} /></div>
                   <p className="display text-[5cqw] font-black uppercase leading-none">{mx.code(t)}</p>
                 </div>
               ))}
-              <p className="display order-2 text-[20cqw] font-black leading-[.8] tabular">
+              <p className="display order-2 text-[19cqw] font-black leading-[.8] tabular">
                 {fin.score.home}<span className="mx-[1cqw] text-white/25">–</span>{fin.score.away}
               </p>
             </div>
-            <p className="display mt-[3.5cqw] px-[4cqw] text-center text-[5.2cqw] font-extrabold leading-none text-heat">{resultLine(mx, prefs.lang)}</p>
-            <p className="label mt-[1.4cqw] pb-[4cqw] text-center text-[2.2cqw]">Full time{stage ? ` · ${stage}` : ""}</p>
+            <p className="display mt-[3cqw] px-[4cqw] text-center text-[5cqw] font-extrabold leading-none text-heat">{resultLine(mx, prefs.lang)}</p>
+            <p className="label mt-[1.2cqw] pb-[3.4cqw] text-center text-[2.2cqw]">Full time{stage ? ` · ${stage}` : ""}</p>
           </div>
 
           {/* the stickers */}
-          <div className="mt-[4.5cqw] flex shrink-0 items-baseline justify-between">
+          <div className="mt-[3.5cqw] flex shrink-0 items-baseline justify-between">
             {/* the condensed face narrows spaces too: without this, "STICKERS I EARNED" reads as one word */}
             <p className="display text-[4.4cqw] font-extrabold uppercase leading-none [word-spacing:.14em]">{hi ? "Aaj ke stickers" : "Stickers I earned"}</p>
             <p className="label text-[2.2cqw] tabular">{learned.length} {hi ? "naye rules" : learned.length === 1 ? "new rule" : "new rules"}</p>
           </div>
           {shown.length ? (
-            <div className="mt-[3cqw] grid shrink-0 grid-cols-3 gap-[3cqw]">
+            <div className="mt-[2.4cqw] grid shrink-0 grid-cols-3 gap-[2.8cqw]">
               {shown.map((c, i) => <Sticker key={c} id={c} i={i} />)}
               {more > 0 && (
                 <div className="grid place-items-center rounded-[2cqw] border-[0.4cqw] border-dashed border-white/20">
@@ -138,22 +144,25 @@ export function RecapCard({ prefs, learned, calls: allCalls, onClose }: { prefs:
               )}
             </div>
           ) : (
-            <div className="mt-[3cqw] grid h-[22cqw] place-items-center rounded-[2cqw] border-[0.4cqw] border-dashed border-white/15">
+            <div className="mt-[2.4cqw] grid h-[20cqw] shrink-0 place-items-center rounded-[2cqw] border-[0.4cqw] border-dashed border-white/15">
               <p className="serif text-[3.4cqw] text-mist">{hi ? "Pehle stickers agle match mein" : "Your first stickers unlock next match"}</p>
             </div>
           )}
 
-          {/* Rookie's words, when there's room */}
+          {/* Rookie's words, flex-1 with overflow-hidden so long AI lines never push the footer off the card */}
           {!twoRows && (
-            <ol className="mt-[4cqw]">
+            <ol className="mt-[3cqw] min-h-0 flex-1 overflow-hidden">
               {lines.slice(0, 2).map((l, i) => (
-                <li key={i} className="serif flex gap-[2cqw] border-t hair py-[1.6cqw] text-[3.1cqw] leading-snug text-chalk/90"><span className="mt-[0.4cqw] font-mono text-[2.4cqw] text-mist">{i + 1}</span>{l}</li>
+                <li key={i} className="serif flex gap-[2cqw] border-t hair py-[1.2cqw] text-[2.85cqw] leading-snug text-chalk/90">
+                  <span className="mt-[0.3cqw] shrink-0 font-mono text-[2.3cqw] text-mist">{i + 1}</span>
+                  <span className="line-clamp-2">{l}</span>
+                </li>
               ))}
             </ol>
           )}
 
-          {/* calls, and the footer */}
-          <div className="mt-auto flex items-end justify-between gap-[3cqw] border-t hair pt-[3cqw]">
+          {/* calls, and the footer: shrink-0 so it is always visible on screen and in PNG exports */}
+          <div className="mt-auto flex shrink-0 items-end justify-between gap-[3cqw] border-t hair pt-[2.5cqw]">
             <div className="flex items-baseline gap-[2cqw]">
               <p className="display text-[7cqw] font-black leading-none tabular">{right}/{calls.length}</p>
               <div>

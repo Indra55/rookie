@@ -1,8 +1,10 @@
 "use client";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useState } from "react";
 import { IndexBox } from "@/components/IndexBox";
+import { MatchLoader, type MatchLoaderProps } from "@/components/MatchLoader";
 import { Arrow, GateCard, NameStep, reportVisit, savedName } from "@/components/landing/NameCard";
 import { Sticker } from "@/components/landing/Sticker";
 import { flagCode, flagUrl } from "@/lib/flags";
@@ -92,11 +94,28 @@ export function WatchModal({
   focusUpload?: boolean;
   onClose: () => void;
 }) {
+  const pathname = usePathname();
   const [matches, setMatches] = useState<MatchSummary[] | null>(null);
   const [loading, setLoading] = useState(false);
+  const [opening, setOpening] = useState<Omit<MatchLoaderProps, "fullscreen"> | null>(null);
   // who's watching: asked once per browser, then every later open just counts a visit
   const [name, setName] = useState<string | null>(null);
   const [step, setStep] = useState<"name" | "pick" | null>(null);
+
+  useEffect(() => {
+    setOpening(null);
+  }, [pathname]);
+
+  const handleOpenMatch = (e: React.MouseEvent, m: MatchSummary) => {
+    setPrefs({});
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+    setOpening({
+      title: `${m.home.name} v ${m.away.name}`,
+      subtitle: [m.competition, m.round, fmtDate(m.date)].filter(Boolean).join(" · ") || undefined,
+      homeColor: m.home.color,
+      awayColor: m.away.color,
+    });
+  };
 
   useEffect(() => {
     if (!open) return setStep(null);
@@ -128,9 +147,10 @@ export function WatchModal({
   const indexed = matches?.filter((m) => !m.featured) ?? [];
 
   return (
-    <AnimatePresence>
-      {open && (
-        <GateCard onClose={onClose}>
+    <>
+      <AnimatePresence>
+        {open && !opening && (
+          <GateCard onClose={onClose}>
           <AnimatePresence mode="wait" initial={false}>
             {step === "name" && (
               <motion.div key="name" className="h-full" exit={{ opacity: 0, x: -16 }} transition={{ duration: 0.25, ease: EASE }}>
@@ -156,7 +176,7 @@ export function WatchModal({
                     not you?
                   </button>
                 </p>
-                <h2 id="watch-modal-title" className="display mt-2.5 text-4xl font-black uppercase leading-[.9] sm:text-5xl">
+                <h2 id="watch-modal-title" className="display mt-1.5 text-3xl font-black uppercase leading-[.9] sm:text-[42px]">
                   Pick a match, or bring{" "}
                   <span className="whitespace-nowrap">
                     <span className="relative inline-block text-heat">
@@ -178,17 +198,17 @@ export function WatchModal({
                     {/* a ball that pops in, then keeps floating */}
                     <motion.span
                       aria-hidden
-                      className="ml-3 inline-block align-middle"
+                      className="ml-2.5 inline-block align-middle"
                       animate={{ y: [0, -5, 0] }}
                       transition={{ duration: 3.2, ease: "easeInOut", repeat: Infinity, delay: 1 }}
                     >
-                      <Sticker src="/stickers/brazuca.png" size={50} rotate={12} delay={0.6} className="-my-4" />
+                      <Sticker src="/stickers/brazuca.png" size={44} rotate={12} delay={0.6} className="-my-4" />
                     </motion.span>
                   </span>
                 </h2>
 
                 {/* Scrollable match list: Featured highlight card + Indexed match cards */}
-                <div className="-mx-2 mt-5 min-h-0 flex-1 space-y-4 overflow-y-auto overflow-x-hidden px-2 scroll-thin max-md:max-h-[360px]">
+                <div className="-mx-2 mt-3.5 min-h-0 flex-1 space-y-3 overflow-y-auto overflow-x-hidden px-2 scroll-thin max-md:max-h-[420px]">
                   {loading && !matches && (
                     <div className="space-y-2.5">
                       <div className="h-28 animate-pulse rounded-2xl border border-white/10 bg-white/[.04]" />
@@ -205,11 +225,8 @@ export function WatchModal({
                     >
                       <Link
                         href={featured.href}
-                        onClick={() => {
-                          setPrefs({});
-                          onClose();
-                        }}
-                        className="group relative block overflow-hidden rounded-2xl border border-white/15 bg-[#121317] p-4 transition duration-300 hover:border-heat/50 sm:p-4.5"
+                        onClick={(e) => handleOpenMatch(e, featured)}
+                        className="group relative block overflow-hidden rounded-2xl border border-white/15 bg-[#121317] p-3.5 transition duration-300 hover:border-heat/50 sm:p-4"
                       >
                         {/* Ambient stadium photo + team-color glow */}
                         <img
@@ -227,23 +244,23 @@ export function WatchModal({
                           }}
                         />
 
-                        {/* Subtle hero head cutouts on the right */}
+                        {/* Subtle hero head cutouts on the right (screen blend removes the black studio matte cleanly) */}
                         <div aria-hidden className="pointer-events-none absolute -bottom-2 right-10 hidden items-end sm:flex">
                           <img
                             src="/hero/heads/messi.png"
                             alt=""
                             draggable={false}
-                            className="h-20 w-auto select-none object-contain opacity-80 drop-shadow-[0_6px_14px_rgba(0,0,0,0.85)] transition duration-300 group-hover:scale-105"
+                            className="h-20 w-auto select-none object-contain opacity-85 mix-blend-screen transition duration-300 group-hover:scale-105"
                           />
                           <img
                             src="/hero/heads/mbappe.png"
                             alt=""
                             draggable={false}
-                            className="-ml-5 h-19 w-auto select-none object-contain opacity-75 drop-shadow-[0_6px_14px_rgba(0,0,0,0.85)] transition duration-300 group-hover:scale-105"
+                            className="-ml-5 h-19 w-auto select-none object-contain opacity-80 mix-blend-screen transition duration-300 group-hover:scale-105"
                           />
                         </div>
 
-                        <div className="relative flex items-center justify-between gap-3">
+                        <div className="relative flex items-center justify-between gap-2.5 sm:gap-3">
                           <div className="min-w-0 flex-1 sm:pr-28">
                             <div className="flex flex-wrap items-center gap-2">
                               <span className="inline-flex items-center gap-1.5 rounded-full bg-heat px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider text-black">
@@ -254,17 +271,17 @@ export function WatchModal({
                               </span>
                             </div>
 
-                            <div className="mt-2.5 flex items-center gap-2.5">
-                              <div className="flex items-center -space-x-2">
-                                <TeamBadge team={featured.home} />
-                                <TeamBadge team={featured.away} />
+                            <div className="mt-2 flex items-center gap-2">
+                              <div className="flex shrink-0 items-center -space-x-2">
+                                <TeamBadge team={featured.home} size="sm" />
+                                <TeamBadge team={featured.away} size="sm" />
                               </div>
-                              <p className="display truncate text-[24px] font-black leading-none text-chalk sm:text-[26px]">
+                              <p className="display text-[20px] font-black leading-[1.05] text-chalk sm:text-[24px]">
                                 {featured.home.name} <span className="mx-0.5 font-semibold text-mist">v</span> {featured.away.name}
                               </p>
                             </div>
 
-                            <p className="label mt-2 truncate text-chalk/70">
+                            <p className="label mt-1.5 truncate text-chalk/70">
                               {[featured.competition, featured.round, fmtDate(featured.date)].filter(Boolean).join(" · ")}
                             </p>
                           </div>
@@ -288,7 +305,7 @@ export function WatchModal({
                       </div>
 
                       {indexed.length > 0 ? (
-                        <ul className="space-y-2">
+                        <ul className="space-y-1.5">
                           {indexed.map((m, i) => (
                             <motion.li
                               key={m.id}
@@ -298,11 +315,8 @@ export function WatchModal({
                             >
                               <Link
                                 href={m.href}
-                                onClick={() => {
-                                  setPrefs({});
-                                  onClose();
-                                }}
-                                className="group relative flex items-center gap-3 overflow-hidden rounded-xl border border-white/[.08] bg-white/[.025] px-3.5 py-2.5 transition duration-200 hover:border-white/20 hover:bg-white/[.055]"
+                                onClick={(e) => handleOpenMatch(e, m)}
+                                className="group relative flex items-center gap-2.5 overflow-hidden rounded-xl border border-white/[.08] bg-white/[.025] px-3 py-2 transition duration-200 hover:border-white/20 hover:bg-white/[.055] sm:gap-3 sm:px-3.5"
                               >
                                 <span
                                   aria-hidden
@@ -311,27 +325,27 @@ export function WatchModal({
                                     background: `linear-gradient(180deg, ${m.home.color || "#75aadb"} 0%, ${m.away.color || "#5a78ff"} 100%)`,
                                   }}
                                 />
-                                <div className="flex items-center -space-x-2 pl-1">
+                                <div className="flex shrink-0 items-center -space-x-2 pl-1">
                                   <TeamBadge team={m.home} size="sm" />
                                   <TeamBadge team={m.away} size="sm" />
                                 </div>
                                 <div className="min-w-0 flex-1">
                                   <div className="flex items-center gap-2">
-                                    <p className="display truncate text-[19px] font-extrabold leading-none text-chalk">
+                                    <p className="display line-clamp-2 text-[16px] font-extrabold leading-[1.1] text-chalk sm:text-[18px]">
                                       {m.home.name} <span className="mx-0.5 font-semibold text-dim">v</span> {m.away.name}
                                     </p>
-                                    <span className="shrink-0 rounded-full border border-white/10 bg-white/[.06] px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-mist">
+                                    <span className="hidden shrink-0 rounded-full border border-white/10 bg-white/[.06] px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-mist sm:inline-block">
                                       Indexed
                                     </span>
                                   </div>
-                                  <p className="label mt-1 truncate">
+                                  <p className="label mt-0.5 truncate">
                                     {[m.competition, m.round, fmtDate(m.date)].filter(Boolean).join(" · ")}
                                   </p>
                                 </div>
                                 <span className="label hidden shrink-0 tabular lg:block">
                                   {m.momentCount} moments{m.durationSec ? ` · ${fmtDur(m.durationSec)}` : ""}
                                 </span>
-                                <span className="shrink-0 -translate-x-1 text-mist opacity-0 transition duration-300 group-hover:translate-x-0 group-hover:text-chalk group-hover:opacity-100">
+                                <span className="hidden shrink-0 -translate-x-1 text-mist opacity-0 transition duration-300 group-hover:translate-x-0 group-hover:text-chalk group-hover:opacity-100 sm:inline-flex">
                                   <Arrow />
                                 </span>
                               </Link>
@@ -348,12 +362,12 @@ export function WatchModal({
                 </div>
 
                 {/* bring your own */}
-                <div className="mt-4 border-t border-white/10 pt-4">
-                  <div className="mb-2.5 flex items-baseline justify-between gap-4">
+                <div className="mt-3 border-t border-white/10 pt-3">
+                  <div className="mb-2 flex items-baseline justify-between gap-4">
                     <h3 className="label text-chalk">Index any match</h3>
                     <span className="label hidden sm:block">Paste any YouTube highlight</span>
                   </div>
-                  <IndexBox autoFocus={focusUpload} onNavigate={onClose} />
+                  <IndexBox autoFocus={focusUpload} onNavigate={() => setOpening({})} />
                 </div>
               </motion.div>
             )}
@@ -361,5 +375,9 @@ export function WatchModal({
         </GateCard>
       )}
     </AnimatePresence>
+    <AnimatePresence>
+      {opening && <MatchLoader fullscreen {...opening} />}
+    </AnimatePresence>
+    </>
   );
 }

@@ -6,6 +6,17 @@ import { useMatch } from "@/lib/useMatch";
 export interface PlayerHandle { time(): number; play(): void; pause(): void; seek(t: number): void; paused(): boolean; video(): HTMLVideoElement | null }
 type Mode = "local" | "youtube" | "tracker";
 
+/**
+ * Opens or re-syncs a single tight 16:9 YouTube mobile popup (`app=m`) so the video fills the window
+ * without the desktop sidebar or comments (embed-disabled videos still play here because it's youtube.com).
+ */
+export function openYouTubePopout(youtubeId: string, seconds = 0) {
+  const t = Math.max(0, Math.floor(seconds));
+  const url = `https://m.youtube.com/watch?v=${youtubeId}&app=m${t > 0 ? `&t=${t}s` : ""}`;
+  const w = window.open(url, "rookie_yt_popout", "popup=yes,width=560,height=360,left=48,top=72");
+  w?.focus();
+}
+
 declare global {
   interface Window { YT?: { Player: new (el: HTMLElement, o: object) => YTPlayer; PlayerState: Record<string, number> }; onYouTubeIframeAPIReady?: () => void }
 }
@@ -18,9 +29,9 @@ interface YTPlayer { getCurrentTime(): number; playVideo(): void; pauseVideo(): 
 export const Player = forwardRef<PlayerHandle, { onMode?: (m: Mode) => void; children?: React.ReactNode; tracker?: React.ReactNode }>(function Player({ onMode, children, tracker }, ref) {
   const mx = useMatch();
   const VIDEO = mx.video;
-  // the local preprocessing file is the featured highlight; every other match embeds YouTube
+  // the local preprocessing file is the featured highlight; unembeddable uploads start directly in tracker mode
   const local = USE_LOCAL_VIDEO && mx.featured;
-  const [mode, setMode] = useState<Mode>(local ? "local" : "youtube");
+  const [mode, setMode] = useState<Mode>(local ? "local" : VIDEO.embeddable === false ? "tracker" : "youtube");
   const video = useRef<HTMLVideoElement>(null);
   const host = useRef<HTMLDivElement>(null);
   const yt = useRef<YTPlayer | null>(null);

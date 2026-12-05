@@ -1,6 +1,6 @@
 "use client";
 import { AnimatePresence, motion } from "motion/react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { CONCEPTS } from "@/config/concepts";
 import { cardLine, headline } from "@/lib/moments";
 import { useMatch } from "@/lib/useMatch";
@@ -9,16 +9,22 @@ import { useTr } from "@/lib/voice";
 
 const Tr = ({ text, prefs }: { text: string; prefs: Prefs }) => <>{useTr(text, prefs.tongue)}</>;
 
-export function BetweenCuts({ moments, minutes, prefs, open: forceOpen }: { moments: Moment[]; minutes: number; prefs: Prefs; open?: boolean }) {
+export function BetweenCuts({ moments, minutes, prefs, open: forceOpen, onClose }: { moments: Moment[]; minutes: number; prefs: Prefs; open?: boolean; onClose?: () => void }) {
   const mx = useMatch();
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(Boolean(forceOpen));
   const [pick, setPick] = useState<string | null>(null);
+  useEffect(() => { if (forceOpen) setOpen(true); }, [forceOpen]);
   const hi = prefs.lang === "hi";
-  const shown = open || forceOpen;
+  const shown = open;
   const big = moments.filter((m) => m.importance >= 2).length;
+  const toggle = () => {
+    const next = !shown;
+    setOpen(next);
+    if (!next) onClose?.();
+  };
   return (
     <motion.section layout initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="rounded-xl border border-dashed border-white/15 px-3 py-1">
-      <button onClick={() => setOpen(!shown)} className="flex min-h-11 w-full items-center gap-3 text-left" aria-expanded={shown}>
+      <button onClick={toggle} className="flex min-h-11 w-full items-center gap-3 text-left" aria-expanded={shown}>
         <span className="w-9 shrink-0 font-mono text-[11px] text-mist" aria-hidden>··</span>
         <span className="flex-1">
           <span className="block font-semibold">{hi ? `${minutes} minute skip ho gaye` : `You skipped ${minutes} minute${minutes === 1 ? "" : "s"}`}</span>

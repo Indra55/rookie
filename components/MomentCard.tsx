@@ -18,7 +18,7 @@ function roleIn(m: Moment, id: number, lang: Lang): string {
   const hi = lang === "hi";
   if (id === m.assist) return "Assist";
   if (id === m.on) return hi ? "Andar" : "Came on";
-  if (id === m.fouledBy) return hi ? "Foul kiya" : "Fouled";
+  if (id === m.fouledBy) return hi ? "Foul kiya" : "Committed foul";
   if (id !== m.player) return "";
   switch (m.type) {
     case "goal": return m.ownGoal ? "Own goal" : hi ? "Goal" : "Scored";

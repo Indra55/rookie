@@ -7,6 +7,21 @@ import type { Lang, Moment } from "@/lib/types";
 
 const BREAK_LABEL: Record<number, string> = { 2: "HT", 3: "FT", 4: "ET", 5: "Pens" };
 const MARKED = new Set<Moment["type"]>(["goal", "penalty_kick", "penalty_awarded", "card", "offside", "big_save", "big_chance", "shootout_kick", "var_check"]);
+const MIN_COLS = 84;
+
+/** Smoothly upsample short tension series (e.g. no-clock 10-min highlights) so the dot matrix stays dense and crisp. */
+function sampleTension(series: number[]): number[] {
+  if (series.length === 0) return Array(MIN_COLS).fill(0.2);
+  if (series.length >= MIN_COLS) return series;
+  if (series.length === 1) return Array(MIN_COLS).fill(series[0]);
+  return Array.from({ length: MIN_COLS }, (_, i) => {
+    const pos = (i / (MIN_COLS - 1)) * (series.length - 1);
+    const lo = Math.floor(pos);
+    const hi = Math.min(series.length - 1, lo + 1);
+    const t = pos - lo;
+    return series[lo] * (1 - t) + series[hi] * t;
+  });
+}
 
 /**
  * How tense the match has been: one column of dots per minute, taller when it was tighter.
@@ -19,12 +34,14 @@ export function TensionLine({ matchT, lang, onPick, onScrub }: { matchT: number;
   const [scrub, setScrub] = useState<{ t: number; snap: Moment | null } | null>(null);
   const box = useRef<HTMLDivElement>(null);
   const lastSeek = useRef(0);
-  const TOTAL = mx.totalT, TENSION = mx.b.series.tension;
+  const TOTAL = mx.totalT, TENSION = sampleTension(mx.b.series.tension);
   const pct = (t: number) => `${(Math.min(t, TOTAL) / TOTAL) * 100}%`;
-  const BREAKS = [2, 3, 4, 5].map((p) => ({ t: mx.toMatchT(p, PERIOD_START[p]), label: BREAK_LABEL[p] })).filter((b) => b.t < TOTAL);
-  const marks = mx.moments.filter((m) => m.importance >= 2 && MARKED.has(m.type));
+  const BREAKS = [2, 3, 4, 5]
+    .map((p) => ({ p, t: mx.toMatchT(p, PERIOD_START[p]), label: BREAK_LABEL[p] }))
+    .filter((b) => b.t < TOTAL && (b.p === 2 || b.t <= matchT));
+  const marks = mx.moments.filter((m) => m.importance >= 2 && MARKED.has(m.type) && m.matchT <= matchT);
   const at = scrub?.t ?? matchT;
-  const upTo = at / 60;
+  const progress = TOTAL > 0 ? Math.min(1, Math.max(0, at / TOTAL)) : 0;
   const minute = (t: number) => { const p = periodAt(mx, t); return mx.minute(p, t - mx.off(p)) || `${Math.round((t / TOTAL) * 100)}%`; };
 
   // x on the line -> match second, snapped to a marked moment within ~10 px
@@ -60,14 +77,18 @@ export function TensionLine({ matchT, lang, onPick, onScrub }: { matchT: number;
           if (t == null) return;
           e.preventDefault(); onScrub?.(Math.min(TOTAL, Math.max(0, t)));
         }}>
-        <div className="flex h-16 items-end gap-[1.5px]" aria-hidden>
-          {TENSION.map((v, i) => (
-            <span key={i} className="flex flex-1 flex-col-reverse gap-[1.5px]">
-              {Array.from({ length: 1 + Math.round(v * 9) }, (_, k) => (
-                <i key={k} className={`block aspect-square rounded-full transition-colors duration-100 ${i + 1 <= upTo ? (scrub ? "bg-chalk/80" : "bg-chalk") : "bg-white/15"}`} />
-              ))}
-            </span>
-          ))}
+        <div className="flex h-16 items-end gap-[1.5px] overflow-hidden" aria-hidden>
+          {TENSION.map((v, i) => {
+            const seen = (i + 0.5) / TENSION.length <= progress;
+            const dots = seen ? 1 + Math.round(Math.min(1, Math.max(0, v)) * 9) : 1;
+            return (
+              <span key={i} className="flex min-w-0 flex-1 flex-col-reverse items-center gap-[1.5px]">
+                {Array.from({ length: dots }, (_, k) => (
+                  <i key={k} className={`block aspect-square w-full max-w-[4.5px] max-h-[4.5px] rounded-full transition-colors duration-100 ${seen ? (scrub ? "bg-chalk/80" : "bg-chalk") : "bg-white/15"}`} />
+                ))}
+              </span>
+            );
+          })}
         </div>
         {BREAKS.map((b) => (
           <span key={b.label} className="pointer-events-none absolute -top-0.5 bottom-0 border-l border-dashed border-white/20" style={{ left: pct(b.t) }}>

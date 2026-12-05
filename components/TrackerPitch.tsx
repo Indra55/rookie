@@ -4,6 +4,7 @@ import { headline } from "@/lib/moments";
 import { useMatch } from "@/lib/useMatch";
 import { HT, Spot } from "./Halftone";
 import { Pitch, TEAM_FILL } from "./Pitch";
+import { openYouTubePopout } from "./Player";
 import type { Lang, Moment, Team } from "@/lib/types";
 
 // Pitch viewBox is -3..123 by -3..83; spots are placed in % of that box.
@@ -12,7 +13,7 @@ const py = (y: number) => ((y + 3) / 86) * 100;
 const CLEAR = { ["--pitch-bg" as string]: "transparent", ["--pitch-a" as string]: "transparent", ["--pitch-b" as string]: "transparent" };
 
 /** What the video area shows when the highlight can't be embedded: the latest moment as a halftone heat map of where everyone stood. */
-export function TrackerPitch({ moment, lang, clock }: { moment: Moment | null; lang: Lang; clock: string }) {
+export function TrackerPitch({ moment, lang, clock, videoT = 0 }: { moment: Moment | null; lang: Lang; clock: string; videoT?: number }) {
   const mx = useMatch();
   const ff = moment ? mx.b.frames[moment.id] ?? [] : [];
   const att: Team = moment?.team ?? "home";
@@ -63,14 +64,20 @@ export function TrackerPitch({ moment, lang, clock }: { moment: Moment | null; l
         </div>
         <span className="font-mono text-lg font-medium tabular">{clock}</span>
       </div>
-      <p className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 to-transparent p-3 text-center text-xs text-mist">
-        {lang === "hi"
-          ? "Is YouTube channel ne external embedding band kar rakhi hai — Rookie match tracker chala raha hai. "
-          : "This YouTube channel disabled external embedding, so Rookie switched to Match Tracker mode. "}
-        <a className="text-chalk underline underline-offset-2" href={`https://www.youtube.com/watch?v=${mx.video.youtubeId}`} target="_blank" rel="noreferrer">
-          {lang === "hi" ? "YouTube pe saath mein chalao" : "Open video on YouTube"}
-        </a>
-      </p>
+      <div className="absolute inset-x-0 bottom-0 flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 bg-gradient-to-t from-black/95 via-black/75 to-transparent p-3 text-center text-xs text-mist">
+        <span>
+          {lang === "hi"
+            ? "Is channel ne embedding band kar rakhi hai — Rookie Match Tracker chala raha hai."
+            : "Channel disabled embedding — running Rookie Match Tracker."}
+        </span>
+        <button
+          type="button"
+          onClick={() => openYouTubePopout(mx.video.youtubeId, videoT)}
+          className="inline-flex items-center gap-1 rounded-full bg-chalk px-2.5 py-0.5 text-[11px] font-bold text-black transition hover:bg-white"
+        >
+          {lang === "hi" ? "YouTube pop-out kholo" : "Pop out YouTube"}
+        </button>
+      </div>
     </div>
   );
 }

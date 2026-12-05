@@ -1,5 +1,6 @@
 "use client";
 import { motion } from "motion/react";
+import { useEffect } from "react";
 import { CONCEPT_IDS, CONCEPTS, type ConceptId } from "@/config/concepts";
 import { STICKER, StickerArt } from "@/components/StickerArt";
 import type { Known } from "@/lib/learn";
@@ -9,6 +10,12 @@ import type { Lang } from "@/lib/types";
 const TILT = [-1.6, 1.1, -0.6, 1.8, -1.2, 0.7, -1.9, 1.4, -0.4, 1.0, -1.4, 0.5, 1.7, -0.9, 1.2];
 
 export function FanDex({ known, lang, onClose, inline }: { known: Partial<Record<ConceptId, Known>>; lang: Lang; onClose?: () => void; inline?: boolean }) {
+  useEffect(() => {
+    if (inline || !onClose) return;
+    const k = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
+    window.addEventListener("keydown", k);
+    return () => window.removeEventListener("keydown", k);
+  }, [inline, onClose]);
   const n = CONCEPT_IDS.filter((c) => known[c]).length;
   const hi = lang === "hi";
   const body = (

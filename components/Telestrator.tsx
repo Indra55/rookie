@@ -9,10 +9,12 @@ import type { El, Scene, Script } from "@/lib/scenes";
 import type { Lang, Moment, Prefs, Team, XY } from "@/lib/types";
 
 const TELE = "var(--color-mark)";
+const AUTO_RESUME_MS = 5000;
 
-export function Telestrator({ moment, prefs, known, muted, onMute, onClose, onLearned, onPlayer }: {
+export function Telestrator({ moment, prefs, known, muted, onMute, onClose, onLearned, onPlayer, suspended = false, auto = false, onDisableAuto }: {
   moment: Moment; prefs: Prefs; known: ConceptId[]; muted: boolean; onMute: (m: boolean) => void;
-  onClose: () => void; onLearned: (c: ConceptId) => void; onPlayer: (id: number) => void;
+  onClose: () => void; onLearned: (c: ConceptId) => void; onPlayer: (id: number) => void; suspended?: boolean;
+  auto?: boolean; onDisableAuto?: () => void;
 }) {
   const mx = useMatch();
   const [data, setData] = useState<{ scene: Scene; script: Script; source: string } | null>(null);
@@ -20,7 +22,10 @@ export function Telestrator({ moment, prefs, known, muted, onMute, onClose, onLe
   const [step, setStep] = useState(0);
   const [playing, setPlaying] = useState(true);
   const [done, setDone] = useState(false);
+  const [resumeLeft, setResumeLeft] = useState<number | null>(null);
   const speech = useRef<{ cancel: () => void } | null>(null);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
 
   useEffect(() => {
     const ctrl = new AbortController();
@@ -63,9 +68,36 @@ export function Telestrator({ moment, prefs, known, muted, onMute, onClose, onLe
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [data, step, playing, muted, done, prefs.lang, prefs.tongue, steps, finish]);
 
+  const next = useCallback(() => { speech.current?.cancel(); if (step < steps.length - 1) setStep(step + 1); else finish(); }, [step, steps.length, finish]);
+  const prev = useCallback(() => { speech.current?.cancel(); setDone(false); setStep(Math.max(0, step - 1)); }, [step]);
+  const replay = () => { setDone(false); setStep(0); setPlaying(true); };
+
+  // Auto-resume the match 5s after the walkthrough finishes (cancels if user replays, steps back, or opens a PlayerCard)
+  useEffect(() => {
+    if (!done || suspended) {
+      setResumeLeft(null);
+      return;
+    }
+    const start = performance.now();
+    setResumeLeft(Math.ceil(AUTO_RESUME_MS / 1000));
+    const tick = setInterval(() => {
+      const rem = Math.max(0, AUTO_RESUME_MS - (performance.now() - start));
+      setResumeLeft(Math.ceil(rem / 1000));
+    }, 200);
+    const timer = setTimeout(() => onCloseRef.current(), AUTO_RESUME_MS);
+    return () => {
+      clearInterval(tick);
+      clearTimeout(timer);
+    };
+  }, [done, suspended]);
+
   useEffect(() => () => stopSpeech(), []);
   useEffect(() => {
+    if (suspended) return;
     const k = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      const tag = target?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || target?.isContentEditable) return;
       if (e.key === "Escape") onClose();
       else if (e.key === "ArrowRight") { e.preventDefault(); next(); }
       else if (e.key === "ArrowLeft") { e.preventDefault(); prev(); }
@@ -73,11 +105,7 @@ export function Telestrator({ moment, prefs, known, muted, onMute, onClose, onLe
     };
     window.addEventListener("keydown", k, true);
     return () => window.removeEventListener("keydown", k, true);
-  });
-
-  const next = () => { speech.current?.cancel(); if (step < steps.length - 1) setStep(step + 1); else finish(); };
-  const prev = () => { speech.current?.cancel(); setDone(false); setStep(Math.max(0, step - 1)); };
-  const replay = () => { setDone(false); setStep(0); setPlaying(true); };
+  }, [suspended, onClose, next, prev]);
 
   const visible = useMemo(() => new Set(steps.slice(0, step + 1).flatMap((s) => s.show)), [steps, step]);
   const focus = steps[step]?.focus ?? null;
@@ -94,16 +122,33 @@ export function Telestrator({ moment, prefs, known, muted, onMute, onClose, onLe
     >
       <div className="flex items-center justify-between gap-3 px-4 pt-3">
         <div className="min-w-0">
-          <p className="label">Explain it · {CONCEPTS[moment.concept].name}
+          <p className="label flex flex-wrap items-center gap-2">
+            <span>Explain it · {CONCEPTS[moment.concept].name}</span>
+            {auto && (
+              <span className="rounded-full bg-heat/20 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-heat">
+                {hi ? "Naya rule" : "New rule"}
+              </span>
+            )}
             {data && data.scene.quality !== "real" && (
-              <span className="ml-2 rounded-full border border-white/25 px-2 py-0.5 normal-case tracking-normal text-chalk/85">
+              <span className="rounded-full border border-white/25 px-2 py-0.5 normal-case tracking-normal text-chalk/85">
                 {data.scene.quality === "approx" ? (hi ? "video se andaaza" : "reconstructed from video") : (hi ? "sirf illustration" : "illustration")}
               </span>
             )}
           </p>
           <h3 className="display truncate text-2xl font-extrabold leading-tight sm:text-[30px]">{data?.script.title ?? (hi ? "Ek second..." : "Setting up the board...")}</h3>
         </div>
-        <button onClick={onClose} className="grid size-11 shrink-0 place-items-center rounded-full bg-white/10 text-lg hover:bg-white/20" aria-label="Close and resume video">✕</button>
+        <div className="flex shrink-0 items-center gap-2">
+          {auto && onDisableAuto && (
+            <button
+              type="button"
+              onClick={() => { onDisableAuto(); onClose(); }}
+              className="hidden h-9 items-center rounded-full border border-white/15 px-3 text-xs font-medium text-mist transition hover:border-white/35 hover:text-chalk sm:inline-flex"
+            >
+              {hi ? "Auto-pause band karo" : "Don't auto-pause"}
+            </button>
+          )}
+          <button onClick={onClose} className="grid size-11 shrink-0 place-items-center rounded-full bg-white/10 text-lg hover:bg-white/20" aria-label="Close and resume video">✕</button>
+        </div>
       </div>
 
       <div className="relative mx-auto min-h-0 w-full max-w-4xl flex-1 px-3 py-2">
@@ -145,7 +190,12 @@ export function Telestrator({ moment, prefs, known, muted, onMute, onClose, onLe
               : <Ctrl onClick={() => setPlaying((p) => !p)} label={playing ? "Pause" : "Play"} wide>{playing ? "Pause" : "Play"}</Ctrl>}
             <Ctrl onClick={next} label="Next step" disabled={done}>›</Ctrl>
             <Ctrl onClick={() => onMute(!muted)} label={muted ? "Unmute voice" : "Mute voice"} wide outline>{muted ? (hi ? "Awaaz on" : "Sound on") : (hi ? "Awaaz off" : "Sound off")}</Ctrl>
-            <Ctrl onClick={onClose} label="Back to the match" wide accent>{hi ? "Match pe wapas" : "Back to match"}</Ctrl>
+            <BackToMatchButton
+              onClick={onClose}
+              label={hi ? "Match pe wapas" : "Back to match"}
+              counting={done && !suspended}
+              secondsLeft={resumeLeft}
+            />
           </div>
           <div className="mt-3 flex justify-center gap-1.5" aria-hidden>
             {steps.map((_, i) => <span key={i} className={`size-2 rounded-full transition-colors ${i <= step ? "bg-chalk" : "bg-white/20"}`} />)}
@@ -166,6 +216,7 @@ function viewFor(s: Scene): string {
     if (el.kind === "chain") pts.push(...el.legs.flatMap((l) => [l.from, l.to]));
     if (el.kind === "zone") pts.push([102, 18], [120, 62]);
   }
+  if (!pts.length) return "-3 -3 126 86";
   const x0 = Math.max(-3, Math.min(...pts.map((p) => p[0])) - 10);
   const w = Math.max(56, 123 - x0), h = (w * 86) / 126;
   const cy = pts.reduce((a, p) => a + p[1], 0) / pts.length;
@@ -178,6 +229,87 @@ function Ctrl({ children, onClick, label, disabled, wide, accent, outline }: { c
     <button onClick={onClick} disabled={disabled} aria-label={label} title={label}
       className={`grid h-11 place-items-center rounded-full text-sm font-semibold transition disabled:opacity-30 ${wide ? "px-4" : "w-11 text-lg"} ${accent ? "bg-chalk text-black hover:bg-white" : outline ? "border border-white/25 hover:border-white/50" : "bg-white/10 hover:bg-white/20"}`}>
       {children}
+    </button>
+  );
+}
+
+/** Back to match pill with an animated 5s perimeter countdown ring when auto-resuming. */
+function BackToMatchButton({
+  onClick,
+  label,
+  counting,
+  secondsLeft,
+}: {
+  onClick: () => void;
+  label: string;
+  counting: boolean;
+  secondsLeft: number | null;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={counting && secondsLeft != null ? `${label} in ${secondsLeft}s` : label}
+      title={label}
+      className="relative inline-flex h-11 items-center justify-center gap-1.5 overflow-hidden rounded-full bg-chalk px-4.5 text-sm font-semibold text-black transition hover:bg-white"
+    >
+      {/* Subtle 5s progress wash filling across the pill */}
+      {counting && (
+        <motion.span
+          aria-hidden
+          key="wash"
+          className="pointer-events-none absolute inset-y-0 left-0 bg-heat/22"
+          initial={{ width: "0%" }}
+          animate={{ width: "100%" }}
+          transition={{ duration: AUTO_RESUME_MS / 1000, ease: "linear" }}
+        />
+      )}
+
+      {/* Animated SVG border loop sweeping around the pill perimeter */}
+      {counting && (
+        <svg
+          aria-hidden
+          viewBox="0 0 180 44"
+          preserveAspectRatio="none"
+          className="pointer-events-none absolute inset-0 size-full"
+        >
+          <rect
+            x="2"
+            y="2"
+            width="176"
+            height="40"
+            rx="20"
+            ry="20"
+            fill="none"
+            stroke="rgba(0,0,0,0.12)"
+            strokeWidth="3"
+            vectorEffect="non-scaling-stroke"
+          />
+          <motion.rect
+            x="2"
+            y="2"
+            width="176"
+            height="40"
+            rx="20"
+            ry="20"
+            fill="none"
+            stroke="#ff6b3d"
+            strokeWidth="3.5"
+            strokeLinecap="round"
+            vectorEffect="non-scaling-stroke"
+            initial={{ pathLength: 0 }}
+            animate={{ pathLength: 1 }}
+            transition={{ duration: AUTO_RESUME_MS / 1000, ease: "linear" }}
+          />
+        </svg>
+      )}
+
+      <span className="relative z-10">{label}</span>
+      {counting && secondsLeft != null && (
+        <span className="relative z-10 font-mono text-xs font-bold tabular text-black/70">
+          {secondsLeft}s
+        </span>
+      )}
     </button>
   );
 }

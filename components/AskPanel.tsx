@@ -15,6 +15,18 @@ export interface AskHandle { ask(q: string): void; listen(): void }
 
 /** "[#id]" tags the model adds point at moments; they become replay buttons. A half-streamed tag is hidden. */
 const TAG = /\[#([\w-]+)\]/g;
+function detectScriptTongue(s: string): Tongue | undefined {
+  if (/[\u0900-\u097F]/.test(s)) return "hi-IN";
+  if (/[\u0980-\u09FF]/.test(s)) return "bn-IN";
+  if (/[\u0A00-\u0A7F]/.test(s)) return "pa-IN";
+  if (/[\u0A80-\u0AFF]/.test(s)) return "gu-IN";
+  if (/[\u0B00-\u0B7F]/.test(s)) return "od-IN";
+  if (/[\u0B80-\u0BFF]/.test(s)) return "ta-IN";
+  if (/[\u0C00-\u0C7F]/.test(s)) return "te-IN";
+  if (/[\u0C80-\u0CFF]/.test(s)) return "kn-IN";
+  if (/[\u0D00-\u0D7F]/.test(s)) return "ml-IN";
+  return undefined;
+}
 function split(raw: string): { text: string; refs: string[] } {
   const refs = [...raw.matchAll(TAG)].map((m) => m[1]);
   const text = raw.replace(TAG, "").replace(/\[#?[\w-]*$/, "").replace(/\s+([.,!?])/g, "$1").replace(/[ \t]+$/gm, "").trim();
@@ -43,6 +55,7 @@ export const AskPanel = forwardRef<AskHandle, {
   // Sarvam records and transcribes; without it, only browsers with built-in speech recognition get a mic
   useEffect(() => { setCanVoice(typeof window !== "undefined" && ((sarvam && Boolean(navigator.mediaDevices?.getUserMedia)) || "webkitSpeechRecognition" in window || "SpeechRecognition" in window)); }, [sarvam]);
   useEffect(() => { end.current?.scrollIntoView({ block: "nearest", behavior: "smooth" }); }, [log]);
+  useEffect(() => () => { stopRec.current?.(); rec.current?.stop(); }, []);
 
   /**
    * `heard`: the question came from the mic. Then the answer comes back in the language it was asked in
@@ -53,20 +66,22 @@ export const AskPanel = forwardRef<AskHandle, {
     if (!q || busy) return;
     const history = log.filter((x) => x.done && x.a).slice(-3).map((x) => ({ q: x.q, a: x.a, refs: x.refs }));
     const spokenIn = heard && heard.lang !== "en-IN" ? (heard.lang as Tongue) : undefined;
-    const tongue = spokenIn ?? prefs.tongue;
+    const typedTongue = !heard && sarvam ? detectScriptTongue(q) : undefined;
+    const tongue = spokenIn ?? typedTongue ?? prefs.tongue;
     setText(""); setBusy(true);
     setLog((l) => [...l.slice(-11), { q: heard?.text ?? q, a: "", done: false, at: minute, refs: [], tongue, voice: Boolean(heard) }]);
     const put = (raw: string, done = false, tr?: string) => { const { text: a, refs } = split(raw); setLog((l) => l.map((x, i) => (i === l.length - 1 ? { ...x, a: tr ?? a, refs, done } : x))); };
     let answer = "";
     try {
       // Hindi asked aloud by a Hinglish viewer: answer in Hinglish, the way they set it up
-      const lang = spokenIn && spokenIn !== "hi-IN" ? "en" : prefs.lang;
-      const r = await fetch("/api/ask", { method: "POST", body: JSON.stringify({ bundleId: mx.id, question: heard?.english ?? q, matchT: Math.round(matchT), history, ...prefs, lang, known, name }) });
-      const reader = r.body!.getReader(), dec = new TextDecoder();
+      const lang = (spokenIn && spokenIn !== "hi-IN") || typedTongue ? "en" : prefs.lang;
+      const r = await fetch("/api/ask", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ bundleId: mx.id, question: heard?.english ?? q, matchT: Math.round(matchT), history, ...prefs, lang, known, name }) });
+      if (!r.ok || !r.body) throw new Error(`ask ${r.status}`);
+      const reader = r.body.getReader(), dec = new TextDecoder();
       let a = "";
       for (;;) { const { done, value } = await reader.read(); if (done) break; a += dec.decode(value, { stream: true }); put(a); }
       a ||= hi ? "Abhi jawab nahi mila. Phir try karo." : "No answer this time. Try again?";
-      const target = lang === "hi" && spokenIn === "hi-IN" ? undefined : tongue;
+      const target = !typedTongue && lang === "hi" && spokenIn === "hi-IN" ? undefined : tongue;
       answer = target ? await translateNow(split(a).text, target) : split(a).text;
       put(a, true, answer);
     } catch { put(hi ? "Connection gaya. Phir try karo." : "Lost the connection. Try again?", true); }
@@ -103,7 +118,7 @@ export const AskPanel = forwardRef<AskHandle, {
 
   // replay buttons only for moments already seen and actually in the clip: no spoilers, no dead ends
   const replayable = (id: string) => { const m = mx.getMoment(id); return m && m.videoT != null && m.matchT <= matchT + 1 ? m : null; };
-  const chips = chipsFor(mx, last, prefs.lang);
+  const chips = chipsFor(mx, last, prefs.lang, prefs.team);
 
   return (
     <section aria-label={`Ask ${COMPANION_NAME}`} className={`flex flex-col ${fill ? "h-full min-h-0" : ""}`}>

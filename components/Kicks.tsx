@@ -3,6 +3,7 @@ import { useEffect, useId, useRef, useState } from "react";
 
 export type KicksMood =
   | "idle"
+  | "juggling"
   | "goal"
   | "red_card"
   | "yellow_card"
@@ -51,6 +52,7 @@ export interface CelFrame {
     sparkles?: number;
     soundWaves?: number;
     whistlePulse?: number;
+    juggleBall?: { x: number; y: number; rot: number; sx: number; sy: number; tap: number };
   };
 }
 
@@ -166,7 +168,116 @@ function sampleIdlePose(phase: number): CelFrame {
 const IDLE_KEYFRAMES: CelFrame[] = Array.from({ length: 8 }, (_, i) => sampleIdlePose(i / 8));
 
 /* ============================================================================
-   ALL 8 MOOD KEYFRAME SEQUENCES
+   CONTINUOUS PARAMETRIC JUGGLING (Keepy-uppies with alternating boots!)
+   True parabolic gravity arc, squash-and-stretch on boot impact, eyes tracking
+   the ball up and down, grounded weight transfer on the standing leg.
+   ============================================================================ */
+function sampleJuggleLeg(localPhase: number, restX: number, kickX: number, kickY: number): { foot: XY; rot: number; kneePull: number } {
+  // Smooth periodic bell centered at t = 0.03 (contact at t = 0, slight follow-through after)
+  const d = ((localPhase - 0.03 + 1.5) % 1) - 0.5;
+  const w = Math.abs(d) < 0.28 ? 0.5 * (1 + Math.cos((d / 0.28) * Math.PI)) : 0;
+  // Crisp upward flick right at contact
+  const flick = Math.exp(-Math.pow(d / 0.09, 2));
+  const lift = clamp(w + flick * 0.12, 0, 1.06);
+
+  return {
+    foot: [
+      lerp(restX, kickX, Math.pow(w, 0.85)),
+      Math.min(GROUND_Y, lerp(GROUND_Y, kickY, lift)),
+    ],
+    rot: lerp(0, 18, w) + flick * 4,
+    kneePull: lerp(0.95, 1.18, w),
+  };
+}
+
+function sampleJugglingPose(phase: number): CelFrame {
+  const p = ((phase % 1) + 1) % 1;
+  const half = p < 0.5 ? 0 : 1; // 0 = front foot popped it, 1 = back foot popped it
+  const u = (p * 2) % 1; // [0, 1) within this bounce; 0 = impact, 0.5 = apex
+  const th = p * Math.PI * 2;
+  const beat = p * Math.PI * 4;
+
+  // Parabolic gravity arc alternating cleanly between front boot (68, 141) and back boot (56, 142)
+  const fromX = half === 0 ? 68 : 56;
+  const toX = half === 0 ? 56 : 68;
+  const fromY = half === 0 ? 141 : 142;
+  const toY = half === 0 ? 142 : 141;
+  const arc = 4 * u * (1 - u); // 0 at impact, 1 at apex
+  const ballX = lerp(fromX, toX, u);
+  const ballY = lerp(fromY, toY, u) - 66 * arc;
+
+  // Rubbery squash right on boot contact + subtle vertical stretch on launch
+  const nearImpact = Math.min(u, 1 - u);
+  const impact = Math.exp(-Math.pow(nearImpact / 0.085, 2));
+  const launch = Math.exp(-Math.pow((u - 0.16) / 0.11, 2)) * 0.075;
+  const ballSy = clamp(1 - 0.17 * impact + launch, 0.82, 1.1);
+  const ballSx = 1 / Math.sqrt(ballSy);
+  const ballRot = p * 360;
+  const tap = u < 0.2 ? Math.pow(1 - u / 0.2, 1.6) : 0;
+
+  // Grounded athletic hop & subtle lean-back as Kicks pops each touch
+  const sy = 1 - 0.042 * Math.sin(beat - 0.75);
+  const sx = 1 / Math.sqrt(sy);
+  const bodyX = 124 + 2.4 * Math.sin(th);
+  const bodyY = 99.5 + 3.6 * Math.sin(beat - 0.45);
+  const bodyRot = 5.2 + 2.8 * Math.cos(beat - 0.25);
+
+  const frontLeg = sampleJuggleLeg(p, 128, 91, 156);
+  const backLeg = sampleJuggleLeg((p + 0.5) % 1, 113, 76, 157);
+
+  // Outstretched counterbalance arms pumping gently with the rhythm
+  const backArmHand: XY = [
+    66 + 4.5 * Math.sin(th),
+    114 + 6.5 * Math.cos(beat - 0.4),
+  ];
+  const frontArmHand: XY = [
+    182 + 5.5 * Math.sin(beat - 0.35),
+    102 - 8.5 * Math.cos(beat - 0.35),
+  ];
+
+  const labels = ["Right Tap", "Rise", "Apex", "Drop", "Left Tap", "Rise", "Apex", "Drop"];
+  const idx = Math.floor(p * 8) % 8;
+
+  return {
+    label: labels[idx],
+    body: { x: bodyX, y: bodyY, sx, sy, rot: bodyRot },
+    backLeg,
+    frontLeg,
+    backArm: {
+      hand: backArmHand,
+      rot: -18 - 10 * Math.cos(beat - 0.4),
+      glove: "open",
+      elbowSide: -1,
+      alignToArm: true,
+    },
+    frontArm: {
+      hand: frontArmHand,
+      rot: 14 + 12 * Math.cos(beat - 0.35),
+      glove: "open",
+      elbowSide: 1,
+      alignToArm: true,
+    },
+    face: {
+      eyes: "normal",
+      lookX: -3.6 - 0.6 * (1 - arc),
+      lookY: 2.8 - 6.2 * arc,
+      brows: "normal",
+      browLift: 1.8 * arc,
+      mouth: "grin",
+      mouthOpen: 0.42 + 0.14 * arc,
+      mouthWide: 1.0,
+    },
+    fx: {
+      juggleBall: { x: ballX, y: ballY, rot: ballRot, sx: ballSx, sy: ballSy, tap },
+    },
+  };
+}
+
+/** Pre-sampled 8 key poses for the cel filmstrip of Juggling. */
+const JUGGLING_KEYFRAMES: CelFrame[] = Array.from({ length: 8 }, (_, i) => sampleJugglingPose(i / 8));
+
+/* ============================================================================
+   ALL MOOD KEYFRAME SEQUENCES
    Every sequence loops seamlessly with C¹ continuity (no hard cut-back snaps!),
    grounded weight transfer (never frozen statue legs!), and natural proportions.
    ============================================================================ */
@@ -176,6 +287,13 @@ export const KICKS_CELS: Record<KicksMood, { fps: number; duration: number; fram
     fps: 12,
     duration: 0.88,
     frames: IDLE_KEYFRAMES,
+  },
+
+  /* 1b. JUGGLING — Alternating keepy-uppies with parabolic ball physics! */
+  juggling: {
+    fps: 12,
+    duration: 1.04,
+    frames: JUGGLING_KEYFRAMES,
   },
 
   /* 2. GOAL — Parabolic crouch → explosive leap → mid-air kick & fist pump → cushioned land */
@@ -776,6 +894,10 @@ function sampleSplineMood(mood: KicksMood, phase: number, timeSec: number, blink
     const cel = sampleIdlePose(p);
     return { ...cel, blink, flagPhase: timeSec * 7.5, time: timeSec };
   }
+  if (mood === "juggling") {
+    const cel = sampleJugglingPose(p);
+    return { ...cel, blink, flagPhase: timeSec * 7.5, time: timeSec };
+  }
 
   const frames = KICKS_CELS[mood].frames;
   const n = frames.length;
@@ -920,6 +1042,7 @@ function blendPoses(a: KicksPose, b: KicksPose, t: number): KicksPose {
       sparkles: lerp(a.fx?.sparkles ?? 0, b.fx?.sparkles ?? 0, e),
       soundWaves: lerp(a.fx?.soundWaves ?? 0, b.fx?.soundWaves ?? 0, e),
       whistlePulse: lerp(a.fx?.whistlePulse ?? 0, b.fx?.whistlePulse ?? 0, e),
+      juggleBall: e < 0.35 ? a.fx?.juggleBall : b.fx?.juggleBall,
     },
     blink: b.blink,
     flagPhase: b.flagPhase,
@@ -1289,6 +1412,9 @@ function KicksRenderer({ pose, uid }: { pose: KicksPose; uid: string }) {
         />
       )}
       <Glove kind={frontArm.glove} at={solvedFrontArm.to} rot={frontGloveRot} />
+
+      {/* 6. JUGGLED FOOTBALL + GROUND SHADOW + BOOT TAP SPARKS */}
+      {fx?.juggleBall && <JuggleBall ball={fx.juggleBall} uid={uid} />}
     </svg>
   );
 }
@@ -1713,6 +1839,88 @@ function ListeningWaves({ strength, time }: { strength: number; time: number }) 
     <g fill="none" stroke={HEAT} strokeLinecap="round" opacity={(strength * pulse * 0.88).toFixed(2)}>
       <path d="M 165 68 Q 173 78 165 89" strokeWidth="2.4" />
       <path d="M 173 62 Q 184 78 173 95" strokeWidth="2.1" opacity="0.68" />
+    </g>
+  );
+}
+
+/** Vintage chalk-and-ink football juggled by Kicks, with ground shadow, backspin, squash/stretch, and tap sparks. */
+function JuggleBall({
+  ball,
+  uid,
+}: {
+  ball: { x: number; y: number; rot: number; sx: number; sy: number; tap: number };
+  uid: string;
+}) {
+  const heightAboveGround = Math.max(0, 196 - ball.y);
+  const shadowScale = clamp(1 - heightAboveGround / 170, 0.35, 0.95);
+  const r = 13.5;
+
+  return (
+    <g>
+      {/* Dynamic ground shadow tracking ball X and altitude */}
+      <ellipse
+        cx={ball.x.toFixed(1)}
+        cy="198"
+        rx={(15 * shadowScale).toFixed(1)}
+        ry={(3.4 * shadowScale).toFixed(1)}
+        fill="#151d23"
+        opacity={(0.24 + 0.42 * shadowScale).toFixed(2)}
+      />
+
+      {/* Crisp comic boot-tap impact ticks */}
+      {ball.tap > 0.04 && (
+        <g
+          transform={`translate(${ball.x.toFixed(1)} ${(ball.y + r + 2).toFixed(1)})`}
+          stroke={HEAT}
+          strokeWidth="2.2"
+          strokeLinecap="round"
+          opacity={(ball.tap * 0.95).toFixed(2)}
+        >
+          <line x1="-12" y1="-2" x2={(-17 - (1 - ball.tap) * 4).toFixed(1)} y2="-5" />
+          <line x1="12" y1="-2" x2={(17 + (1 - ball.tap) * 4).toFixed(1)} y2="-5" />
+          <line x1="0" y1="2" x2="0" y2={(7 + (1 - ball.tap) * 3).toFixed(1)} />
+        </g>
+      )}
+
+      {/* Spinning, squashing vintage matchball */}
+      <g
+        transform={`translate(${ball.x.toFixed(1)} ${ball.y.toFixed(1)}) scale(${ball.sx.toFixed(3)} ${ball.sy.toFixed(3)})`}
+      >
+        <defs>
+          <clipPath id={`jball-${uid}`}>
+            <circle cx="0" cy="0" r={r - 0.3} />
+          </clipPath>
+        </defs>
+        {/* subtle outer chalk halo so ball pops on dark backgrounds */}
+        <circle cx="0" cy="0" r={r + 1} fill="none" stroke={CHALK} strokeOpacity="0.28" strokeWidth="1.4" />
+        <circle cx="0" cy="0" r={r} fill={CHALK} />
+
+        <g clipPath={`url(#jball-${uid})`}>
+          {/* spinning pentagon panels */}
+          <g transform={`rotate(${ball.rot.toFixed(1)})`}>
+            {/* center pentagon (heat-orange accent so it reads distinctly from Kicks!) */}
+            <polygon points="0,-5.4 5.1,-1.7 3.2,4.4 -3.2,4.4 -5.1,-1.7" fill={HEAT} stroke={INK} strokeWidth="1.3" strokeLinejoin="round" />
+            {/* rim dark ink pentagons */}
+            <polygon points="-2,-15 4,-14 6,-9.5 0,-9.5 -4,-11" fill={PANEL} />
+            <polygon points="10,-7 15,-2 13,4 8.5,2.5 8.5,-3" fill={PANEL} />
+            <polygon points="-10,-7 -15,-2 -13,4 -8.5,2.5 -8.5,-3" fill={PANEL} />
+            <polygon points="-6,9.5 0,9.5 4,14 -3,15 -8,12" fill={PANEL} />
+            {/* seam spokes */}
+            <g stroke={INK} strokeWidth="1.35" strokeLinecap="round" fill="none" opacity="0.85">
+              <line x1="0" y1="-5.4" x2="0" y2="-9.5" />
+              <line x1="5.1" y1="-1.7" x2="8.5" y2="-3" />
+              <line x1="3.2" y1="4.4" x2="6.5" y2="9.5" />
+              <line x1="-3.2" y1="4.4" x2="-6" y2="9.5" />
+              <line x1="-5.1" y1="-1.7" x2="-8.5" y2="-3" />
+            </g>
+          </g>
+          {/* spherical shading + specular rim (fixed in world lighting, doesn't spin!) */}
+          <path d="M -14 6 Q 1 15 14 0 L 16 16 L -16 16 Z" fill={SHADE} opacity="0.46" />
+          <path d="M -9 -7 Q -4 -11 4 -10" fill="none" stroke="#ffffff" strokeWidth="2.2" strokeLinecap="round" opacity="0.55" />
+        </g>
+
+        <circle cx="0" cy="0" r={r} fill="none" stroke={INK} strokeWidth="2.4" />
+      </g>
     </g>
   );
 }

@@ -1,6 +1,6 @@
 "use client";
 import { motion } from "motion/react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { stakesAt } from "@/lib/stakes";
 import { stateFromMatchT } from "@/lib/state";
 import { useMatch } from "@/lib/useMatch";
@@ -21,11 +21,22 @@ const SECONDS = 5;
 export function CallIt({ m, lang, onPick }: { m: Moment; lang: Lang; onPick: (pick: string | null) => void }) {
   const mx = useMatch();
   const [left, setLeft] = useState(SECONDS);
+  const done = useRef(false);
+  const choose = (pick: string | null) => {
+    if (done.current) return;
+    done.current = true;
+    onPick(pick);
+  };
   useEffect(() => {
-    const t = setInterval(() => setLeft((l) => l - 0.1), 100);
+    const t = setInterval(() => setLeft((l) => Math.max(0, l - 0.1)), 100);
     return () => clearInterval(t);
   }, []);
-  useEffect(() => { if (left <= 0) onPick(null); }, [left, onPick]);
+  useEffect(() => { if (left <= 0 && !done.current) choose(null); });
+  useEffect(() => {
+    const k = (e: KeyboardEvent) => { if (e.key === "Escape") choose(null); };
+    window.addEventListener("keydown", k);
+    return () => window.removeEventListener("keydown", k);
+  });
   const hi = lang === "hi";
   const q = m.type === "var_check"
     ? (hi ? "Flag upar dikha. Goal rahega?" : "Was that offside? Does the goal stand?")
@@ -41,28 +52,28 @@ export function CallIt({ m, lang, onPick }: { m: Moment; lang: Lang; onPick: (pi
   const opts = callOptions(m, lang);
   const pen = m.type === "penalty_kick" || m.type === "shootout_kick";
   return (
-    <motion.div role="dialog" aria-label="Call it" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-      className="absolute inset-0 z-40 overflow-hidden bg-black">
+    <motion.div role="dialog" aria-modal="true" aria-label="Call it" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+      className="absolute inset-0 z-40 flex flex-col justify-end overflow-hidden bg-black/95">
       {pen && (
-        <HT cell={11} blur={14} tint="linear-gradient(180deg, #75aadb, #f1efe9 70%)" className="absolute inset-x-0 top-0 h-[70%]">
+        <HT cell={11} blur={14} tint="linear-gradient(180deg, #75aadb, #f1efe9 70%)" className="pointer-events-none absolute inset-x-0 top-0 h-[55%] sm:h-[65%]">
           <i className="ht-goalmouth" /><i className="ht-keeper" />
         </HT>
       )}
-      <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black from-55% to-transparent px-4 pb-3 pt-10 sm:px-6 sm:pb-5">
-        <p className="label">Call it{m.minute ? ` · ${m.minute}'` : ""} · {hi ? "ruka hua" : "Paused"}</p>
-        <p className="display mt-1 max-w-[22ch] text-2xl font-extrabold leading-[.98] sm:text-[44px]">{q}</p>
-        <div className="mt-3 grid gap-2" style={{ gridTemplateColumns: `repeat(${opts.length}, 1fr)` }}>
+      <div className="relative bg-gradient-to-t from-black from-65% to-transparent px-3.5 pb-11 pt-6 sm:px-6 sm:pb-14 sm:pt-10">
+        <p className="label text-[10px] sm:text-[11px]">Call it{m.minute ? ` · ${m.minute}'` : ""} · {hi ? "ruka hua" : "Paused"}</p>
+        <p className="display mt-0.5 max-w-[24ch] text-lg font-extrabold leading-[1.02] sm:mt-1 sm:text-3xl md:text-[40px]">{q}</p>
+        <div className="mt-2 grid gap-1.5 sm:mt-3 sm:gap-2" style={{ gridTemplateColumns: `repeat(${opts.length}, 1fr)` }}>
           {opts.map((o) => (
-            <button key={o.id} onClick={() => onPick(o.id)}
-              className="display h-12 rounded-xl border border-white/25 bg-black/60 text-left text-xl font-extrabold transition hover:border-transparent hover:bg-chalk hover:text-black sm:h-14 sm:px-4 sm:text-2xl px-3">
+            <button key={o.id} onClick={() => choose(o.id)}
+              className="display h-9 rounded-lg border border-white/25 bg-black/70 px-2.5 text-left text-base font-extrabold transition hover:border-transparent hover:bg-chalk hover:text-black sm:h-12 sm:rounded-xl sm:px-4 sm:text-xl md:h-14 md:text-2xl">
               {o.label}
             </button>
           ))}
         </div>
-        <div className="mt-3 flex items-center gap-3">
-          <div className="dotbar h-2 w-40 bg-white/15"><div className="h-full bg-chalk transition-[width] duration-100 ease-linear" style={{ width: `${(Math.max(0, left) / SECONDS) * 100}%` }} /></div>
-          <p className="label flex-1">{pen ? (hi ? "Penalty 10 mein se kareeb 8 baar goal hoti hai" : "Penalties go in about 8 times out of 10") : (hi ? "Ref video dekh raha hai" : "The referee is checking the video")}</p>
-          <button onClick={() => onPick(null)} className="label min-h-9 px-1 hover:text-chalk">{hi ? "Skip" : "Skip"}</button>
+        <div className="mt-2 flex items-center gap-2 sm:mt-3 sm:gap-3">
+          <div className="dotbar h-1.5 w-16 shrink-0 bg-white/15 sm:h-2 sm:w-36"><div className="h-full bg-chalk transition-[width] duration-100 ease-linear" style={{ width: `${(Math.max(0, left) / SECONDS) * 100}%` }} /></div>
+          <p className="label min-w-0 flex-1 truncate text-[10px] sm:text-[11px]">{pen ? (hi ? "Penalty 10 mein se 8 baar goal" : "Penalties go in ~8 out of 10") : (hi ? "Ref video dekh raha hai" : "The referee is checking the video")}</p>
+          <button onClick={() => choose(null)} className="label shrink-0 min-h-7 px-1.5 hover:text-chalk sm:min-h-9">{hi ? "Skip" : "Skip"}</button>
         </div>
       </div>
     </motion.div>
