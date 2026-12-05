@@ -5,13 +5,15 @@ import { CONCEPTS, CONCEPT_IDS } from "@/config/concepts";
 import { FANTASY } from "@/config/fantasy_points";
 import { TONGUES } from "@/lib/tongues";
 import { useSarvam } from "@/lib/voice";
+import { SwipeRow } from "@/components/landing/SwipeRow";
 
-const rise = { initial: { opacity: 0, y: 24 }, whileInView: { opacity: 1, y: 0 }, viewport: { once: true, margin: "-60px" } };
+// amount 0: a card peeking in from the side of the phone swipe row still counts as in view
+const rise = { initial: { opacity: 0, y: 24 }, whileInView: { opacity: 1, y: 0 }, viewport: { once: true, amount: 0 } };
 
 export function Features() {
   const indic = useSarvam();
   return (
-    <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-6">
+    <SwipeRow label="Features" className="md:grid-cols-2 md:gap-4 lg:grid-cols-6">
       <Card k="01" className="lg:col-span-4" title="Every moment, in plain words"
         body="Goals, cards, offsides, big chances, saves. As the video reaches each one, Rookie tells you what just happened in a sentence. The first time a rule shows up, it explains the rule too.">
         <MomentStack />
@@ -46,7 +48,7 @@ export function Features() {
         body="Every rule you get the hang of unlocks a card in your Fan Dex, and the explanations get shorter. By the final whistle you'll need Rookie a lot less. That's the point.">
         <Dex />
       </Card>
-    </div>
+    </SwipeRow>
   );
 }
 
@@ -217,7 +219,7 @@ function Dex() {
           const on = i < unlocked;
           return (
             <motion.span key={id} initial={{ opacity: 0, scale: 0.8 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }} transition={{ delay: i * 0.04 }}
-              className={`flex items-center gap-2 rounded-lg border px-3 py-2 text-sm ${on ? "border-transparent bg-chalk font-semibold text-black" : "border-dashed border-white/20 text-mist"}`}>
+              className={`items-center gap-2 rounded-lg border px-3 py-2 text-sm ${on ? "border-transparent bg-chalk font-semibold text-black" : "border-dashed border-white/20 text-mist"} ${i >= unlocked + 3 ? "hidden md:flex" : "flex"}`}>
               {on ? "✓" : "?"} {on ? CONCEPTS[id].name : "Locked"}
             </motion.span>
           );

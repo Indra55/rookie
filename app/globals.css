@@ -83,6 +83,39 @@ body { background: #000; color: var(--color-chalk); font-family: var(--font-sans
 /* floodlight glow made of dots that breathe */
 .flood { animation: flood 5s ease-in-out infinite; }
 @keyframes flood { 0%, 100% { opacity: .9 } 50% { opacity: .55 } }
+/* live stadium backdrop: gentle floodlight air drift & subtle ribbon breathe */
+.stadium-beam-a { animation: stadium-beam 8.5s ease-in-out infinite; }
+.stadium-beam-b { animation: stadium-beam 11.5s ease-in-out -4.2s infinite; }
+@keyframes stadium-beam { 0%, 100% { opacity: .82 } 50% { opacity: 1 } }
+.stadium-sky { animation: stadium-sky 10s ease-in-out infinite; }
+@keyframes stadium-sky { 0%, 100% { opacity: .86 } 50% { opacity: 1 } }
+.stadium-ribbon-glow { animation: stadium-ribbon 9s ease-in-out infinite; }
+@keyframes stadium-ribbon { 0%, 100% { opacity: .78 } 50% { opacity: 1 } }
+/* screen-printed halftone display type: solid ink at top, dissolving into crisp 45deg dot screen below */
+.ht-ink {
+  color: transparent;
+  -webkit-background-clip: text;
+  background-clip: text;
+  background-image:
+    linear-gradient(to bottom, #f1efe9 0%, #f1efe9 38%, rgba(241,239,233,0.44) 72%, rgba(241,239,233,0.14) 100%),
+    radial-gradient(circle, #f1efe9 1.3px, transparent 1.55px),
+    radial-gradient(circle, #f1efe9 1.15px, transparent 1.4px);
+  background-size: 100% 100%, 4.4px 4.4px, 4.4px 4.4px;
+  background-position: 0 0, 0 0, 2.2px 2.2px;
+  filter: drop-shadow(0 8px 22px rgba(0, 0, 0, 0.85));
+}
+.ht-ink-heat {
+  color: transparent;
+  -webkit-background-clip: text;
+  background-clip: text;
+  background-image:
+    linear-gradient(to bottom, #ff7649 0%, #ff6b3d 42%, rgba(255,107,61,0.42) 74%, rgba(255,107,61,0.14) 100%),
+    radial-gradient(circle, #ff7a4f 1.3px, transparent 1.55px),
+    radial-gradient(circle, #ff6b3d 1.15px, transparent 1.4px);
+  background-size: 100% 100%, 4.4px 4.4px, 4.4px 4.4px;
+  background-position: 0 0, 0 0, 2.2px 2.2px;
+  filter: drop-shadow(0 8px 22px rgba(0, 0, 0, 0.85));
+}
 /* a ticket: notches cut out on both long edges at the perforation */
 .ticket { --notch: 14px; --at: 64%;
   -webkit-mask: radial-gradient(circle at var(--at) 0, transparent var(--notch), #000 calc(var(--notch) + .5px)) top / 100% 51% no-repeat,
@@ -106,4 +139,14 @@ button { cursor: pointer; }
 .scroll-thin { scrollbar-width: thin; scrollbar-color: #ffffff22 transparent; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; }
+}
+
+/* ---------- 404 ---------- */
+@layer components {
+.nf-digit { font-family: var(--font-display); font-stretch: 80%; font-weight: 900; font-size: 42cqw; line-height: .8; color: #fff; }
+.nf-rise { animation: nf-rise .6s cubic-bezier(.2,.7,.2,1) both; }
+@keyframes nf-rise { from { opacity: 0; transform: translateY(14px); } }
+/* the flag goes up once, with a little wave */
+.nf-flag { transform-origin: 3px 17px; animation: nf-flag .9s .5s cubic-bezier(.3,1.6,.5,1) both; }
+@keyframes nf-flag { from { transform: rotate(-90deg); } 70% { transform: rotate(8deg); } to { transform: rotate(0); } }
 }

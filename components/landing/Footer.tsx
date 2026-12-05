@@ -53,18 +53,18 @@ export function StadiumCta({
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, margin: "-80px" }}
         transition={{ duration: 0.6 }}
-        className="relative mx-auto max-w-7xl px-5 py-28 text-center sm:px-8"
+        className="relative mx-auto max-w-7xl px-5 py-20 text-center sm:px-8 sm:py-28"
       >
 
         <p className="label text-chalk/80">The stadium is waiting</p>
         <h2 className="display mx-auto mt-4 max-w-[12ch] text-6xl font-black uppercase leading-[.86] sm:text-8xl">
           Kick-off is whenever you are.
         </h2>
-        <div className="mt-10 flex flex-wrap justify-center gap-3.5">
+        <div className="mx-auto mt-10 flex max-w-xs flex-col gap-3 sm:max-w-none sm:flex-row sm:flex-wrap sm:justify-center sm:gap-3.5">
           <button
             type="button"
             onClick={onWatchNow}
-            className="inline-flex h-14 items-center gap-3 rounded-full bg-chalk px-8 text-lg font-bold text-black transition hover:scale-[1.03] hover:bg-white"
+            className="inline-flex h-14 items-center justify-center gap-3 rounded-full bg-chalk px-8 text-lg font-bold text-black transition hover:scale-[1.03] hover:bg-white"
           >
             <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden>
               <path d="M3 1.5v11l9.5-5.5z" fill="currentColor" />
@@ -74,7 +74,7 @@ export function StadiumCta({
           <button
             type="button"
             onClick={onBringMatch}
-            className="inline-flex h-14 items-center gap-2.5 rounded-full bg-heat px-8 text-lg font-bold text-black transition hover:scale-[1.03] hover:bg-[#ff8158]"
+            className="inline-flex h-14 items-center justify-center gap-2.5 rounded-full bg-heat px-8 text-lg font-bold text-black transition hover:scale-[1.03] hover:bg-[#ff8158]"
           >
             <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden>
               <path d="M8 3v10M3 8h10" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
@@ -146,8 +146,9 @@ export function Footer({ onWatchNow }: { onWatchNow?: () => void }) {
       )}
 
       {/* Top 4-column grid with staggered scroll entrance */}
-      <div className="relative mx-auto grid max-w-7xl gap-10 px-5 pb-10 pt-16 sm:px-8 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
+      <div className="relative mx-auto grid max-w-7xl grid-cols-2 gap-x-6 gap-y-10 px-5 pb-10 pt-14 sm:px-8 sm:pt-16 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
         <motion.div
+          className="col-span-2 md:col-span-1"
           initial={{ opacity: 0, y: 18 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.2 }}
@@ -202,6 +203,7 @@ export function Footer({ onWatchNow }: { onWatchNow?: () => void }) {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.2 }}
           transition={{ duration: 0.5, delay: 0.2 }}
+          className="col-span-2 md:col-span-1"
         >
           <p className="label text-chalk">Data from</p>
           <ul className="mt-4 space-y-2.5 text-sm text-mist">
@@ -313,25 +315,25 @@ function FooterCol({
               <button
                 type="button"
                 onClick={onAction}
-                className="group inline-flex items-center gap-1.5 text-sm text-mist transition-colors hover:text-chalk"
+                className="group relative inline-flex items-center text-sm text-mist transition-colors hover:text-chalk"
               >
-                <span className="size-1 rounded-full bg-heat opacity-0 transition-opacity duration-200 group-hover:opacity-100" />
+                <span className="absolute -left-2.5 size-1 rounded-full bg-heat opacity-0 transition-opacity duration-200 group-hover:opacity-100" />
                 <span className="transition-transform duration-200 group-hover:translate-x-1">{t}</span>
               </button>
             ) : h.startsWith("/") ? (
               <Link
                 href={h}
-                className="group inline-flex items-center gap-1.5 text-sm text-mist transition-colors hover:text-chalk"
+                className="group relative inline-flex items-center text-sm text-mist transition-colors hover:text-chalk"
               >
-                <span className="size-1 rounded-full bg-heat opacity-0 transition-opacity duration-200 group-hover:opacity-100" />
+                <span className="absolute -left-2.5 size-1 rounded-full bg-heat opacity-0 transition-opacity duration-200 group-hover:opacity-100" />
                 <span className="transition-transform duration-200 group-hover:translate-x-1">{t}</span>
               </Link>
             ) : (
               <a
                 href={h}
-                className="group inline-flex items-center gap-1.5 text-sm text-mist transition-colors hover:text-chalk"
+                className="group relative inline-flex items-center text-sm text-mist transition-colors hover:text-chalk"
               >
-                <span className="size-1 rounded-full bg-heat opacity-0 transition-opacity duration-200 group-hover:opacity-100" />
+                <span className="absolute -left-2.5 size-1 rounded-full bg-heat opacity-0 transition-opacity duration-200 group-hover:opacity-100" />
                 <span className="transition-transform duration-200 group-hover:translate-x-1">{t}</span>
               </a>
             )}

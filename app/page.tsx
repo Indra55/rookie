@@ -11,6 +11,7 @@ import { Hero } from "@/components/landing/Hero";
 import { HowItWorks } from "@/components/landing/HowItWorks";
 import { PenaltyGame } from "@/components/landing/PenaltyGame";
 import { Sticker } from "@/components/landing/Sticker";
+import { SwipeRow } from "@/components/landing/SwipeRow";
 import { Ticker } from "@/components/landing/Ticker";
 import { WatchModal } from "@/components/landing/WatchModal";
 import { setPrefs, useProfile } from "@/lib/learn";
@@ -36,7 +37,7 @@ export default function Landing() {
       <Ticker />
 
       {/* ---------- THE PROBLEM ---------- */}
-      <section className="mx-auto max-w-7xl px-5 py-24 sm:px-8 lg:py-32">
+      <section className="mx-auto max-w-7xl px-5 py-16 sm:px-8 sm:py-24 lg:py-32">
         <div className="flex items-end justify-between gap-6">
           <motion.div {...rise} className="max-w-3xl">
             <p className="label text-heat">Sound familiar?</p>
@@ -50,21 +51,23 @@ export default function Landing() {
             className="hidden shrink-0 md:block"
           />
         </div>
-        <div className="mt-12 grid gap-4 md:grid-cols-3">
-          {[
-            { q: "Everyone jumps up. You jump up a second later.", a: "You can tell something big happened. You just have no idea what.", big: "?!" },
-            { q: "Wait… why doesn't that goal count?", a: "Offside, VAR, handball. The rules always turn up exactly when you're lost.", big: "VAR" },
-            { q: "“Great xG from the half-space there.”", a: "The commentators are talking to people who already know the game. Not to you.", big: "xG" },
-          ].map((c, i) => (
-            <motion.figure key={c.q} {...rise} transition={{ duration: 0.6, delay: i * 0.1 }}
-              className="relative overflow-hidden rounded-2xl border hair bg-turf p-7">
-              <span className="display pointer-events-none absolute -bottom-6 -right-2 text-[140px] font-black leading-none outline-text">{c.big}</span>
-              <blockquote className="display relative text-3xl font-extrabold leading-[1.02]">{c.q}</blockquote>
-              <figcaption className="serif relative mt-4 text-[16px] leading-snug text-mist">{c.a}</figcaption>
-            </motion.figure>
-          ))}
+        <div className="mt-10 sm:mt-12">
+          <SwipeRow label="Moments that lose new fans" className="md:grid-cols-3 md:gap-4">
+            {[
+              { q: "Everyone jumps up. You jump up a second later.", a: "You can tell something big happened. You just have no idea what.", big: "?!" },
+              { q: "Wait… why doesn't that goal count?", a: "Offside, VAR, handball. The rules always turn up exactly when you're lost.", big: "VAR" },
+              { q: "“Great xG from the half-space there.”", a: "The commentators are talking to people who already know the game. Not to you.", big: "xG" },
+            ].map((c, i) => (
+              <motion.figure key={c.q} {...rise} viewport={{ once: true, amount: 0 }} transition={{ duration: 0.6, delay: i * 0.1 }}
+                className="relative overflow-hidden rounded-2xl border hair bg-turf p-7">
+                <span className="display pointer-events-none absolute -bottom-6 -right-2 text-[140px] font-black leading-none outline-text">{c.big}</span>
+                <blockquote className="display relative text-3xl font-extrabold leading-[1.02]">{c.q}</blockquote>
+                <figcaption className="serif relative mt-4 text-[16px] leading-snug text-mist">{c.a}</figcaption>
+              </motion.figure>
+            ))}
+          </SwipeRow>
         </div>
-        <motion.p {...rise} className="serif mx-auto mt-16 max-w-[34ch] text-center text-3xl leading-tight sm:text-4xl">
+        <motion.p {...rise} className="serif mx-auto mt-12 max-w-[34ch] text-center text-[28px] sm:mt-16 sm:text-3xl leading-tight sm:text-4xl">
           Rookie is the friend who leans over and tells you. <span className="text-mist">And gets quieter as you catch on.</span>
         </motion.p>
       </section>
@@ -73,8 +76,8 @@ export default function Landing() {
       <HowItWorks />
 
       {/* ---------- FEATURES ---------- */}
-      <section id="features" className="mx-auto max-w-7xl scroll-mt-20 px-5 py-24 sm:px-8 lg:py-32">
-        <motion.div {...rise} className="mb-12 flex flex-wrap items-end justify-between gap-6">
+      <section id="features" className="mx-auto max-w-7xl scroll-mt-20 px-5 py-16 sm:px-8 sm:py-24 lg:py-32">
+        <motion.div {...rise} className="mb-10 flex flex-wrap items-end justify-between gap-4 sm:mb-12 sm:gap-6">
           <div>
             <p className="label">What you get</p>
             <h2 className="display mt-3 max-w-[18ch] text-5xl font-black uppercase leading-[.9] sm:text-7xl">Your own pundit, on your side.</h2>
@@ -85,12 +88,12 @@ export default function Landing() {
       </section>
 
       {/* ---------- MINI GAME (halfway down) ---------- */}
-      <section id="play" className="mx-auto max-w-7xl scroll-mt-24 px-5 py-24 sm:px-8 lg:py-28">
+      <section id="play" className="mx-auto max-w-7xl scroll-mt-24 px-5 py-16 sm:px-8 sm:py-24 lg:py-28">
         <PenaltyGame />
       </section>
 
       {/* ---------- THE FINAL ---------- */}
-      <section id="final" className="relative scroll-mt-20 overflow-hidden py-24">
+      <section id="final" className="relative scroll-mt-20 overflow-hidden py-16 sm:py-24">
         <div className="dot-field dot-fade absolute inset-0" aria-hidden />
         <div className="relative mx-auto max-w-7xl px-5 sm:px-8">
           <motion.div {...rise} className="mb-10 text-center">
@@ -107,7 +110,7 @@ export default function Landing() {
             />
             <motion.div {...rise} className="ticket grid overflow-hidden rounded-3xl border hair bg-turf lg:grid-cols-[64fr_36fr]">
               <FinalTicket />
-              <div className="relative border-t hair p-7 lg:border-l lg:border-t-0 lg:border-transparent">
+              <div className="relative border-t hair p-6 sm:p-7 lg:border-l lg:border-t-0 lg:border-transparent">
                 <div className="perf absolute inset-y-6 -left-px hidden w-1 lg:block" aria-hidden />
                 <p className="label text-chalk">Your seat</p>
                 <p className="serif mt-1 text-[15px] text-mist">Two quick choices so Rookie talks at your level. You can change them during the match.</p>
@@ -125,7 +128,7 @@ export default function Landing() {
 
       {/* ---------- ANY MATCH ---------- */}
       <section id="any" className="scroll-mt-20 border-y hair bg-turf">
-        <div className="mx-auto grid max-w-7xl gap-12 px-5 py-24 sm:px-8 lg:grid-cols-2">
+        <div className="mx-auto grid max-w-7xl gap-10 px-5 py-16 sm:gap-12 sm:px-8 sm:py-24 lg:grid-cols-2">
           <motion.div {...rise}>
             <p className="label text-heat">Bring your own match</p>
             <h2 className="display mt-3 text-5xl font-black uppercase leading-[.9] sm:text-6xl">Watched a different game? Bring it along.</h2>
@@ -163,7 +166,7 @@ export default function Landing() {
       </section>
 
       {/* ---------- FAQ ---------- */}
-      <section id="faq" className="mx-auto grid max-w-7xl scroll-mt-20 gap-12 px-5 py-24 sm:px-8 lg:grid-cols-[1fr_1.4fr] lg:py-32">
+      <section id="faq" className="mx-auto grid max-w-7xl scroll-mt-20 gap-8 px-5 py-16 sm:gap-12 sm:px-8 sm:py-24 lg:grid-cols-[1fr_1.4fr] lg:py-32">
         <motion.div {...rise}>
           <p className="label">Questions</p>
           <h2 className="display mt-3 text-5xl font-black uppercase leading-[.9] sm:text-7xl">Before you kick off.</h2>
@@ -225,7 +228,7 @@ function Nav({ onWatchNow }: { onWatchNow: () => void }) {
         <button
           type="button"
           onClick={() => { setOpen(false); onWatchNow(); }}
-          className="ml-auto inline-flex h-11 items-center gap-2 rounded-full bg-chalk px-5 text-sm font-bold text-black transition hover:bg-white md:ml-0"
+          className="ml-auto inline-flex h-11 items-center gap-2 whitespace-nowrap rounded-full bg-chalk px-4 text-sm font-bold sm:px-5 text-black transition hover:bg-white md:ml-0"
         >
           <Play small /> Watch now
         </button>
@@ -268,7 +271,7 @@ const FIRST_HOUR = [["3'", "Offside"], ["8'", "Big chances"], ["21'", "Penalty"]
 function FinalTicket() {
   const [reveal, setReveal] = useState(false);
   return (
-    <div className="relative flex flex-col overflow-hidden p-7 sm:p-10">
+    <div className="relative flex flex-col overflow-hidden p-6 sm:p-10">
       <HT cell={10} blur={30} tint="linear-gradient(90deg, #75aadb 0%, #f1efe9 50%, #5a78ff 100%)" className="absolute inset-x-0 top-0 h-72 opacity-30">
         <i className="spot" style={{ left: "6%", top: "10%", width: "34%" }} />
         <i className="spot" style={{ left: "94%", top: "10%", width: "34%" }} />
@@ -331,7 +334,7 @@ function Faq({ q, children }: { q: string; children: ReactNode }) {
   return (
     <details className="group py-5">
       <summary className="flex cursor-pointer list-none items-center justify-between gap-4 [&::-webkit-details-marker]:hidden">
-        <span className="display text-2xl font-bold leading-tight">{q}</span>
+        <span className="display text-xl font-bold leading-tight sm:text-2xl">{q}</span>
         <span className="grid size-9 shrink-0 place-items-center rounded-full border hair text-xl transition-transform group-open:rotate-45">+</span>
       </summary>
       <p className="serif mt-3 max-w-[60ch] text-[17px] leading-snug text-mist">{children}</p>

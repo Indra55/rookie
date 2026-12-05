@@ -8,22 +8,26 @@ const EASE = [0.22, 1, 0.36, 1] as const;
 
 export { savedName } from "@/lib/viewer";
 
+let memVisitorId: string | null = null;
 const visitorId = () => {
-  let id = localStorage.getItem(ID);
+  let id: string | null = null;
+  try { id = localStorage.getItem(ID); } catch { id = memVisitorId; }
   if (!id) {
     // randomUUID only exists on https and localhost; build a v4 by hand elsewhere
     id = crypto.randomUUID?.() ??
       "10000000-1000-4000-8000-100000000000".replace(/[018]/g, (c) => (+c ^ (crypto.getRandomValues(new Uint8Array(1))[0] & (15 >> (+c / 4)))).toString(16));
-    localStorage.setItem(ID, id);
+    memVisitorId = id;
+    try { localStorage.setItem(ID, id); } catch { /* ignore */ }
   }
   return id;
 };
 
 const COUNTED = "rookie.counted";
+let memCounted = false;
 
 function clientMeta() {
   try {
-    const nav = navigator as Navigator & { deviceMemory?: number; userAgentData?: { platform?: string } };
+    const nav = navigator as Navigator & { userAgentData?: { platform?: string } };
     const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
     const screen = typeof window !== "undefined" && window.screen ? `${window.screen.width}x${window.screen.height}` : "";
     const viewport = typeof window !== "undefined" ? `${window.innerWidth}x${window.innerHeight}` : "";
@@ -34,8 +38,6 @@ function clientMeta() {
       screen,
       viewport,
       platform,
-      cores: typeof nav.hardwareConcurrency === "number" ? nav.hardwareConcurrency : undefined,
-      memoryGb: typeof nav.deviceMemory === "number" ? nav.deviceMemory : undefined,
       touch: (nav.maxTouchPoints ?? 0) > 0,
       referrer: typeof document !== "undefined" ? document.referrer.slice(0, 300) : "",
       path: typeof window !== "undefined" ? window.location.pathname.slice(0, 120) : "",
@@ -51,14 +53,21 @@ function clientMeta() {
  * Resolves to an error message, or null.
  */
 export async function reportVisit(name: string, force = false): Promise<string | null> {
-  if (!force && sessionStorage.getItem(COUNTED)) return null;
+  let already = memCounted;
+  if (!already) {
+    try { already = Boolean(sessionStorage.getItem(COUNTED)); } catch { /* ignore */ }
+  }
+  if (!force && already) return null;
   const r = await fetch("/api/visitor", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ id: visitorId(), name, ...clientMeta() }),
   }).catch(() => null);
   if (r?.status === 400) return ((await r.json().catch(() => ({}))) as { error?: string }).error ?? "That name didn't work. Try another.";
-  if (r?.ok) sessionStorage.setItem(COUNTED, "1");
+  if (r?.ok) {
+    memCounted = true;
+    try { sessionStorage.setItem(COUNTED, "1"); } catch { /* ignore */ }
+  }
   return null; // offline or a server hiccup shouldn't keep anyone from the match
 }
 
@@ -93,7 +102,7 @@ export function GateCard({ onClose, children }: { onClose: () => void; children:
         initial={{ opacity: 0, y: 20, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 10, scale: 0.98 }}
         transition={{ duration: 0.5, ease: EASE }}
         onClick={(e) => e.stopPropagation()}
-        className="relative grid max-h-[94vh] w-full max-w-[1040px] grid-cols-1 overflow-y-auto rounded-[28px] border border-white/10 bg-[#0b0b0c] p-2.5 text-chalk shadow-[0_40px_120px_-30px_rgba(0,0,0,0.9)] scroll-thin md:h-[min(660px,92vh)] md:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] md:overflow-hidden"
+        className="relative grid max-h-[94vh] w-full max-w-[1040px] grid-cols-1 overflow-y-auto rounded-[28px] border border-white/10 bg-[#0b0b0c] p-2.5 text-chalk shadow-[0_40px_120px_-30px_rgba(0,0,0,0.9)] scroll-thin md:h-[min(760px,92vh)] md:grid-cols-[minmax(0,0.75fr)_minmax(0,1.25fr)] md:overflow-hidden"
       >
         <div className="relative h-40 overflow-hidden rounded-[20px] bg-[#9cc5d8] md:h-auto">
           <motion.img
@@ -110,7 +119,7 @@ export function GateCard({ onClose, children }: { onClose: () => void; children:
           <svg width="13" height="13" viewBox="0 0 14 14" aria-hidden><path d="M2 2l10 10M12 2L2 12" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /></svg>
         </button>
 
-        <div className="relative min-h-0 min-w-0 px-4 pb-5 pt-5 sm:px-8 md:px-11 md:pb-8 md:pt-8">{children}</div>
+        <div className="relative min-h-0 min-w-0 px-4 pb-5 pt-4 sm:px-7 md:px-9 md:pb-6 md:pt-6">{children}</div>
       </motion.div>
     </motion.div>
   );

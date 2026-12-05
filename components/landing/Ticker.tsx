@@ -1,6 +1,6 @@
 "use client";
 import { AnimatePresence, motion } from "motion/react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { CONCEPTS, type ConceptId } from "@/config/concepts";
 
 /** The words commentators assume you know. Hovering (or tapping) one stops the band and says what it means. */
@@ -22,6 +22,7 @@ const meaning = (x: (typeof WORDS)[number]) => x.say ?? (x.id ? CONCEPTS[x.id].e
 
 export function Ticker() {
   const [on, setOn] = useState<string | null>(null);
+  const justFocused = useRef<string | null>(null);
   const cur = WORDS.find((x) => x.w === on);
   return (
     <section aria-label="Football words, explained" className="border-y hair bg-chalk text-black" onMouseLeave={() => setOn(null)}>
@@ -31,7 +32,14 @@ export function Ticker() {
             <div key={k} className="flex shrink-0 items-center" aria-hidden={k === 1}>
               {WORDS.map((x) => (
                 <span key={x.w} className="flex items-center">
-                  <button tabIndex={k === 1 ? -1 : 0} onMouseEnter={() => setOn(x.w)} onFocus={() => setOn(x.w)} onBlur={() => setOn(null)}
+                  <button type="button" tabIndex={k === 1 ? -1 : 0}
+                    onMouseEnter={() => setOn(x.w)}
+                    onFocus={() => { justFocused.current = x.w; setOn(x.w); }}
+                    onBlur={() => { justFocused.current = null; setOn(null); }}
+                    onClick={() => {
+                      if (justFocused.current === x.w) { justFocused.current = null; return; }
+                      setOn((c) => (c === x.w ? null : x.w));
+                    }}
                     aria-describedby={on === x.w ? "ticker-meaning" : undefined}
                     className={`display mx-3 rounded-full px-3 py-0.5 text-3xl font-black uppercase transition-colors sm:text-4xl ${on === x.w ? "bg-black text-chalk" : ""}`}>
                     {x.w}?

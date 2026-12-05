@@ -28,7 +28,7 @@ export function HowItWorks() {
   return (
     <section id="how" className="relative scroll-mt-20 border-y hair bg-turf">
       <div className="mown absolute inset-0" aria-hidden />
-      <div className="relative mx-auto max-w-7xl px-5 py-24 sm:px-8 lg:py-32">
+      <div className="relative mx-auto max-w-7xl px-5 py-16 sm:px-8 sm:py-24 lg:py-32">
         <motion.p className="label" initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={VIEW} transition={{ duration: 0.6 }}>
           How it works
         </motion.p>
@@ -36,7 +36,7 @@ export function HowItWorks() {
           <Reveal>Three steps to kick-off.</Reveal>
         </h2>
 
-        <ol className="mt-16 grid gap-12 md:grid-cols-3 md:gap-8 lg:mt-20">
+        <ol className="mt-10 grid gap-10 sm:mt-16 sm:gap-12 md:grid-cols-3 md:gap-8 lg:mt-20">
           {STEPS.map((s, i) => {
             const d = 0.25 + i * 0.35;
             return (
@@ -49,10 +49,10 @@ export function HowItWorks() {
                     transition={{ type: "spring", stiffness: 500, damping: 20, delay: d }} />
                 </div>
 
-                <div className="display mt-8 text-[88px] font-black leading-[.8] text-white/[.14] transition-colors duration-500 group-hover:text-heat lg:text-[112px]">
+                <div className="display mt-6 text-[64px] font-black leading-[.8] text-white/[.14] sm:mt-8 sm:text-[88px] transition-colors duration-500 group-hover:text-heat lg:text-[112px]">
                   <Reveal delay={d + 0.1}>{s.n}</Reveal>
                 </div>
-                <h3 className="display mt-6 text-3xl font-extrabold leading-none">
+                <h3 className="display mt-4 text-3xl font-extrabold leading-none sm:mt-6">
                   <Reveal delay={d + 0.2}>{s.t}</Reveal>
                 </h3>
                 <motion.p className="serif mt-3 max-w-[32ch] text-[16px] leading-snug text-mist"
