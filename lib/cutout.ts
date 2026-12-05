@@ -6,7 +6,7 @@ import type { Player } from "./types";
 /** API-Football's player photo, when we know the player's id there. */
 export function photoOf(mx: Match, p: Player | undefined): string | null {
   if (!p) return null;
-  const af = p.af ?? (mx.info.source === "youtube" && mx.info.verified && p.id > 0 ? p.id : undefined);
+  const af = p.af ?? (mx.info.source === "youtube" && mx.info.verified && mx.info.provider !== "espn" && p.id > 0 ? p.id : undefined);
   return af ? `https://media.api-sports.io/football/players/${af}.png` : null;
 }
 
@@ -32,7 +32,9 @@ function cut(url: string): Promise<string | null> {
         const d = g.getImageData(0, 0, w, h), px = d.data;
         const whiteish = (i: number) => { const r = px[i], gg = px[i + 1], b = px[i + 2]; return r > 236 && gg > 236 && b > 236 && Math.max(r, gg, b) - Math.min(r, gg, b) < 16; };
         const seen = new Uint8Array(w * h), stack: number[] = [];
-        const push = (x: number, y: number) => { const k = y * w + x; if (!seen[k] && whiteish(k * 4)) { seen[k] = 1; stack.push(k); } };
+        // the fill stops above the bottom fifth: a white kit touching the background would otherwise be erased with it
+        const floor = Math.floor(h * 0.78);
+        const push = (x: number, y: number) => { const k = y * w + x; if (y <= floor && !seen[k] && whiteish(k * 4)) { seen[k] = 1; stack.push(k); } };
         for (let x = 0; x < w; x++) push(x, 0);
         for (let y = 0; y < h * 0.8; y++) { push(0, y); push(w - 1, y); }
         while (stack.length) {
