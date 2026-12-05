@@ -3,13 +3,16 @@ import { randomUUID } from "node:crypto";
 import { loadBundle, saveBundle } from "../load";
 import { store } from "../store";
 import { indexVideo, STEPS } from "./build";
-import { IndexError } from "./gemini";
+import { IndexError, type IndexErrorCode } from "./gemini";
 import type { VideoCheck } from "./youtube";
 
 export interface Job {
   id: string; videoId: string; status: "running" | "done" | "error" | "cancelled";
   step: number; stepName: string; startedAt: number; updatedAt: number;
   bundleId?: string; error?: string; retryable?: boolean;
+  /** Why the current step is taking longer (Gemini overloaded and being retried). */
+  note?: string;
+  code?: IndexErrorCode;
 }
 const jobKey = (id: string) => `job:${id}`;
 const byVideo = (videoId: string) => `jobv:${videoId}`;
@@ -61,7 +64,7 @@ export async function runJob(job: Job, check: VideoCheck): Promise<void> {
     await store.set(jobKey(job.id), { ...(cur ?? job), ...patch, updatedAt: Date.now() }, { ttlSec: DAY });
   };
   try {
-    const bundle = await indexVideo(job.videoId, check, (step) => save({ step, stepName: STEPS[step] }), ctrl.signal);
+    const bundle = await indexVideo(job.videoId, check, (step) => save({ step, stepName: STEPS[step] }), ctrl.signal, (note) => save({ note: note ?? undefined }));
     await save({ step: 2 });
     await saveBundle(bundle);
     await save({ status: "done", step: 3, stepName: STEPS[3], bundleId: bundle.id });
@@ -69,7 +72,7 @@ export async function runJob(job: Job, check: VideoCheck): Promise<void> {
     const err = e instanceof IndexError ? e : new IndexError(String((e as Error)?.stack ?? e), "Something went wrong while indexing. Try again.");
     console.warn("index job", job.id, job.videoId, err.message.slice(0, 300));
     const cur = await store.get<Job>(jobKey(job.id));
-    if (cur?.status !== "cancelled") await store.set(jobKey(job.id), { ...(cur ?? job), status: "error", error: err.userMessage, retryable: err.retryable, updatedAt: Date.now() }, { ttlSec: DAY });
+    if (cur?.status !== "cancelled") await store.set(jobKey(job.id), { ...(cur ?? job), status: "error", error: err.userMessage, retryable: err.retryable, code: err.code, note: undefined, updatedAt: Date.now() }, { ttlSec: DAY });
   } finally {
     await store.del(byVideo(job.videoId));
   }

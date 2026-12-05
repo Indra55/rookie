@@ -3,8 +3,9 @@ import type { MatchBundle, MatchFormat } from "../bundle";
 import { UNREACHED } from "../clock";
 import { genericLedger } from "../fantasy";
 import { isGoal } from "../state";
-import { ApiFootballError, findMatch, hasApiFootball, type FoundMatch } from "./apifootball";
-import { IndexError, locateEvents, watchHighlight } from "./gemini";
+import { ApiFootballError, attachApiFootballPhotos, findMatch, hasApiFootball, type FoundMatch } from "./apifootball";
+import { findEspnMatch } from "./espn";
+import { IndexError, locateEvents, type OnWait, watchHighlight } from "./gemini";
 import { parseScore, sanitize, type GeminiIndex } from "./gemini-schema";
 import { merge } from "./merge";
 import { buildSeries } from "./series";
@@ -34,13 +35,13 @@ const tally = (g: GeminiIndex): [number, number] | null => {
 };
 
 /** URL -> MatchBundle. Gemini failing is fatal (clear error, retry); API-Football failing means unverified mode. */
-export async function indexVideo(videoId: string, check: VideoCheck, progress: Progress, signal?: AbortSignal): Promise<MatchBundle> {
+export async function indexVideo(videoId: string, check: VideoCheck, progress: Progress, signal?: AbortSignal, onWait?: OnWait): Promise<MatchBundle> {
   const t0 = Date.now();
   await progress(0);
   // Gemini's answer is the expensive part: keep it, so a retry after a data-provider hiccup doesn't pay twice
   const rawKey = `gem2:${videoId}`; // gem: held answers with positions in seconds, which drifted
   const cached = await store.get<GeminiIndex>(rawKey);
-  let g = cached ?? (await watchHighlight(watchUrl(videoId), check.duration, signal));
+  let g = cached ?? (await watchHighlight(watchUrl(videoId), check.duration, signal, onWait));
   if (!cached) await store.set(rawKey, g);
   // the checks are idempotent: run them again so a cached answer gets today's rules
   g = sanitize(g, check.duration ?? Math.min(MAX_SECONDS, g.video.durationSeconds));
@@ -51,17 +52,30 @@ export async function indexVideo(videoId: string, check: VideoCheck, progress: P
 
   await progress(1);
   let found: FoundMatch | null = null, note: string | undefined;
-  if (!hasApiFootball()) note = "Match data isn't connected on this server, so these events come from an AI watching the video.";
-  else {
-    try {
-      found = await findMatch(g.match.home, g.match.away, parseScore(g.match.finalScore) ?? tally(g), g.match.competition);
-      if (!found) note = "Rookie couldn't find this match in its data provider, so these events come from an AI watching the video.";
-    } catch (e) {
-      const kind = e instanceof ApiFootballError ? e.kind : "network";
-      note = kind === "plan" ? "The free data plan doesn't cover this season, so these events come from an AI watching the video."
-        : kind === "quota" ? "Today's match data allowance is used up, so these events come from an AI watching the video."
-          : "Match data wasn't reachable, so these events come from an AI watching the video.";
-      console.warn("api-football:", (e as Error).message);
+  const matchScore = parseScore(g.match.finalScore) ?? tally(g);
+
+  // 1. Primary: ESPN public soccer API (zero quota, covers current 2025/26 + classics back to 2014)
+  try {
+    found = await findEspnMatch(g.match.home, g.match.away, matchScore, g.match.competition);
+  } catch (e) {
+    console.warn("espn primary:", (e as Error).message);
+  }
+
+  // 2. Backup: API-Football when ESPN doesn't cover the league/match or errors out
+  if (!found) {
+    if (!hasApiFootball()) {
+      note = "Rookie couldn't find this match in its data provider, so these events come from an AI watching the video.";
+    } else {
+      try {
+        found = await findMatch(g.match.home, g.match.away, matchScore, g.match.competition);
+        if (!found) note = "Rookie couldn't find this match in its data provider, so these events come from an AI watching the video.";
+      } catch (e) {
+        const kind = e instanceof ApiFootballError ? e.kind : "network";
+        note = kind === "plan" ? "The free data plan doesn't cover this season, so these events come from an AI watching the video."
+          : kind === "quota" ? "Today's match data allowance is used up, so these events come from an AI watching the video."
+            : "Match data wasn't reachable, so these events come from an AI watching the video.";
+        console.warn("api-football backup:", (e as Error).message);
+      }
     }
   }
   if (found?.swapped) g = flip(g);
@@ -93,6 +107,10 @@ export async function indexVideo(videoId: string, check: VideoCheck, progress: P
 
   const lineupColor = (id?: number) => { const c = found?.lineups.find((l) => l.team.id === id)?.team.colors?.player?.primary; return c ? `#${c.replace(/^#/, "")}` : undefined; };
   const name = { home: found?.home.name ?? g.match.home, away: found?.away.name ?? g.match.away };
+  // Best-effort headshot ID enrichment via cached API-Football squads when match data came from ESPN
+  if (found?.provider === "espn" && hasApiFootball()) {
+    await attachApiFootballPhotos(players, name.home, name.away);
+  }
   const unverifiedFormat: MatchFormat = kick || periodOffset["3"] < UNREACHED ? "knockout" : "unknown";
   const lastShown = Math.max(0, ...moments.map((m) => m.videoT ?? 0));
   const lastLive = Math.max(0, ...segments.filter((s) => s.kind === "live").map((s) => s.videoEnd));
@@ -109,14 +127,18 @@ export async function indexVideo(videoId: string, check: VideoCheck, progress: P
       referee: fx?.fixture.referee ?? undefined, fixtureId: fx?.fixture.id,
       format: found ? found.format.format : unverifiedFormat, isFinal: found ? found.format.isFinal : /\bfinal\b/i.test(g.match.competition ?? "") && !/semi|quarter/i.test(g.match.competition ?? ""),
       leg: found?.format.leg, aggregate: found?.format.aggregate,
-      verified: Boolean(found), note, source: "youtube", sourceUrl: watchUrl(videoId),
-      credit: found ? "API-Football, lined up with the video by Gemini" : "AI-detected by Gemini from the video",
+      verified: Boolean(found), provider: found ? (found.provider ?? "apifootball") : undefined, note, source: "youtube", sourceUrl: watchUrl(videoId),
+      credit: found
+        ? found.provider === "espn"
+          ? "ESPN match data, lined up with the video by Gemini"
+          : "API-Football, lined up with the video by Gemini"
+        : "AI-detected by Gemini from the video",
       periodOffset,
       recapAt: Math.min(duration - 1, Math.max(clockKnown ? lastLive : 0, lastShown + 4)),
       clockKnown: clockKnown ? undefined : false,
       positions: moments.some((m) => m.positions) ? "approx" : "schematic",
     },
-    video: { youtubeId: videoId, title: check.title ?? `${name.home} v ${name.away} highlights`, duration },
+    video: { youtubeId: videoId, title: check.title ?? `${name.home} v ${name.away} highlights`, duration, embeddable: check.embeddable },
     moments, segments, players,
     series: { ...series, momentumBasis: "moments" },
     points: genericLedger(moments, players),

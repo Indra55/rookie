@@ -10,7 +10,8 @@ import { buildSegments, periodFor, wentToExtraTime } from "@/lib/index/segments"
 import { apiClock, merge, offsetsFor } from "@/lib/index/merge";
 import { buildSeries } from "@/lib/index/series";
 import { bestTeam, formatOf, nameScore, normName, personScore, pickFixture, shortName, teamCode, type AfFixture } from "@/lib/index/teams";
-import { checkVideo, htmlBlocksEmbed, isoSeconds, youtubeId } from "@/lib/index/youtube";
+import { assignEspnGrids, mapEspnPos, mapEspnSummary, parseEspnClock } from "@/lib/index/espn";
+import { buildMirrorQuery, checkVideo, htmlBlocksEmbed, isoSeconds, parseClockText, parseSearchRenderers, scoreMirrorCandidate, youtubeId } from "@/lib/index/youtube";
 import { API, G, mmss } from "./fixtures/liverpool";
 
 describe("youtube links", () => {
@@ -47,6 +48,122 @@ describe("youtube links", () => {
     } finally {
       spy.mockRestore();
     }
+  });
+  it("allows unembeddable videos when allowUnembeddable is requested", async () => {
+    const spy = vi.spyOn(globalThis, "fetch")
+      .mockResolvedValueOnce(new Response("", { status: 401 })) // oEmbed blocked
+      .mockResolvedValueOnce(new Response('{"lengthSeconds":"420","playabilityStatus":{"playableInEmbed":false}}', { status: 200 })) // /watch
+      .mockResolvedValueOnce(new Response('previewPlayabilityStatus\\":{\\"status\\":\\"UNPLAYABLE\\"}', { status: 200 })) // /embed
+      .mockResolvedValueOnce(new Response('var ytInitialData = {"contents":{"videoRenderer":{"videoId":"dQw4w9WgXcQ","title":{"runs":[{"text":"Argentina v France Final"}]},"ownerText":{"runs":[{"text":"FIFA"}]},"lengthText":{"simpleText":"7:00"}}}};</script>', { status: 200 })); // search meta recovery
+    try {
+      const res = await checkVideo("dQw4w9WgXcQ", { allowUnembeddable: true });
+      expect(res.ok).toBe(true);
+      expect(res.embeddable).toBe(false);
+      expect(res.duration).toBe(420);
+      expect(res.title).toBe("Argentina v France Final");
+    } finally {
+      spy.mockRestore();
+    }
+  });
+  it("parses mirror search candidates and builds clean highlight queries", () => {
+    expect(parseClockText("12:34")).toBe(754);
+    expect(parseClockText("1:02:03")).toBe(3723);
+    expect(parseClockText("LIVE")).toBeNull();
+    expect(buildMirrorQuery("Argentina v France | Official 4K Extended Highlights | FIFA+")).toBe("Argentina v France Highlights");
+    expect(buildMirrorQuery("Arsenal 3-1 Liverpool #PL")).toBe("Arsenal 3-1 Liverpool highlights");
+    const html = '<html><script>var ytInitialData = {"x":[{"videoRenderer":{"videoId":"geIF7VCbwvY","title":{"runs":[{"text":"Argentina 3-3 France Highlights"}]},"ownerText":{"runs":[{"text":"Match Channel"}]},"lengthText":{"simpleText":"10:15"}}}]};</script></html>';
+    const items = parseSearchRenderers(html);
+    expect(items).toHaveLength(1);
+    expect(items[0]).toMatchObject({ id: "geIF7VCbwvY", title: "Argentina 3-3 France Highlights", channel: "Match Channel", duration: 615 });
+
+    // Strict highlight filter rejects essays, reactions, compilations, gaming, and fan edits
+    const tokens = ["argentina", "france", "world", "cup", "final", "2022"];
+    expect(scoreMirrorCandidate({ id: "1", url: "", title: "The Day Kylian Mbappé Made An Entire Country Shiver", channel: "Number 9", duration: 784, thumbnail: "" }, tokens)).toBe(-1);
+    expect(scoreMirrorCandidate({ id: "2", url: "", title: "Most Iconic World Cup Moments in HISTORY", channel: "Vanemas2", duration: 481, thumbnail: "" }, tokens)).toBe(-1);
+    expect(scoreMirrorCandidate({ id: "3", url: "", title: "Argentina vs France Highlights REACTION!", channel: "Fan Reacts", duration: 600, thumbnail: "" }, tokens)).toBe(-1);
+    expect(scoreMirrorCandidate({ id: "4", url: "", title: "Argentina vs France Highlights", channel: "Aedits", duration: 540, thumbnail: "" }, tokens)).toBe(-1);
+    expect(scoreMirrorCandidate({ id: "5", url: "", title: "Argentina vs France: Full 2022 FIFA World Cup Final Highlights", channel: "ITV Sport", duration: 620, thumbnail: "" }, tokens)).toBeGreaterThan(70);
+  });
+  it("maps ESPN clocks, positions, and match summaries into verified fixtures", () => {
+    expect(parseEspnClock("45'+2'", 2700)).toEqual({ elapsed: 45, extra: 2 });
+    expect(parseEspnClock("90'+4'", 5400)).toEqual({ elapsed: 90, extra: 4 });
+    expect(parseEspnClock("25'", 1492)).toEqual({ elapsed: 25, extra: null });
+    expect(mapEspnPos("G")).toBe("G");
+    expect(mapEspnPos("CD-L")).toBe("D");
+    expect(mapEspnPos("AM")).toBe("M");
+    expect(mapEspnPos("ST")).toBe("F");
+
+    const baseFx: AfFixture = {
+      fixture: { id: 704301, date: "2024-09-01T12:30Z", status: { short: "FT" } },
+      league: { id: 23, name: "English Premier League", season: 2024, round: "Regular Season" },
+      teams: { home: { id: 363, name: "Chelsea" }, away: { id: 384, name: "Crystal Palace" } },
+      goals: { home: 1, away: 1 },
+      score: {},
+    };
+    const mapped = mapEspnSummary(
+      {
+        header: { league: { name: "English Premier League" }, competitions: [{ competitors: [{ id: "363", team: { color: "144992" } }] }] },
+        gameInfo: { venue: { fullName: "Stamford Bridge", address: { city: "London" } }, officials: [{ displayName: "Jarred Gillett" }] },
+        keyEvents: [
+          {
+            type: { type: "goal", text: "Goal" },
+            clock: { value: 1492, displayValue: "25'" },
+            period: { number: 1 },
+            team: { id: "363" },
+            scoringPlay: true,
+            text: "Goal! Nicolas Jackson. Assisted by Cole Palmer.",
+            participants: [{ athlete: { id: "308524", displayName: "Nicolas Jackson" } }, { athlete: { id: "296395", displayName: "Cole Palmer" } }],
+          },
+          {
+            type: { type: "yellow-card", text: "Yellow Card" },
+            clock: { value: 431, displayValue: "8'" },
+            period: { number: 1 },
+            team: { id: "363" },
+            yellowCard: true,
+            text: "Pedro Neto is shown the yellow card for a bad foul.",
+            participants: [{ athlete: { id: "256115", displayName: "Pedro Neto" } }],
+          },
+          {
+            type: { type: "substitution", text: "Substitution" },
+            clock: { value: 3439, displayValue: "58'" },
+            period: { number: 2 },
+            team: { id: "363" },
+            text: "Substitution, Chelsea. Joao Felix replaces Pedro Neto.",
+            participants: [{ athlete: { id: "276350", displayName: "Joao Felix" } }, { athlete: { id: "256115", displayName: "Pedro Neto" } }],
+          },
+        ],
+        rosters: [
+          {
+            team: { id: "363", displayName: "Chelsea" },
+            formation: "4-2-3-1",
+            roster: [
+              { starter: true, jersey: "1", position: { abbreviation: "G" }, athlete: { id: "108662", displayName: "Robert Sanchez" } },
+              { starter: false, jersey: "14", position: { abbreviation: "F" }, athlete: { id: "276350", displayName: "Joao Felix" } },
+            ],
+          },
+        ],
+        boxscore: { teams: [{ team: { id: "363" }, statistics: [{ label: "Fouls", displayValue: "9" }] }] },
+      },
+      baseFx,
+    );
+    expect(mapped.fixture.fixture.venue?.name).toBe("Stamford Bridge");
+    expect(mapped.fixture.fixture.referee).toBe("Jarred Gillett");
+    expect(mapped.events).toHaveLength(3);
+    expect(mapped.events[0]).toMatchObject({ type: "Goal", detail: "Normal Goal", player: { id: 308524 }, assist: { id: 296395 } });
+    expect(mapped.events[1]).toMatchObject({ type: "Card", detail: "Yellow Card", comments: "bad foul" });
+    expect(mapped.events[2]).toMatchObject({ type: "subst", player: { id: 276350 }, assist: { id: 256115 } });
+    expect(mapped.lineups[0]).toMatchObject({ formation: "4-2-3-1" });
+    expect(mapped.lineups[0].startXI[0].player).toMatchObject({ id: 108662, pos: "G", number: 1 });
+    expect(mapped.stats[0].statistics[0]).toEqual({ type: "Fouls", value: "9" });
+
+    // Formation grid coordinates (4-2-3-1 -> 1 GK, 4 DEF, 2 DM, 3 AM, 1 ST)
+    const xi = Array.from({ length: 11 }, (_, i) => ({ pos: i === 0 ? "G" : i <= 4 ? "D" : i <= 9 ? "M" : "F", formationPlace: String(i + 1) }));
+    const grids = assignEspnGrids(xi, "4-2-3-1");
+    expect(grids[0]).toBe("1:1");
+    expect(grids.slice(1, 5)).toEqual(["2:1", "2:2", "2:3", "2:4"]);
+    expect(grids.slice(5, 7)).toEqual(["3:1", "3:2"]);
+    expect(grids.slice(7, 10)).toEqual(["4:1", "4:2", "4:3"]);
+    expect(grids[10]).toBe("5:1");
   });
 });
 
@@ -328,9 +445,10 @@ describe("an indexed match runs through the app", () => {
 
 describe("gemini error messages", async () => {
   const { explain } = await import("@/lib/index/gemini");
-  it("a 503 'UNAVAILABLE' is busy and transient, not a private video", () => {
+  it("a 503 'UNAVAILABLE' is Google overloaded and transient, not a private video", () => {
     const e = explain(new Error('{"error":{"code":503,"message":"This model is currently experiencing high demand.","status":"UNAVAILABLE"}}'));
-    expect(e.userMessage).toMatch(/busy/);
+    expect(e.userMessage).toMatch(/\(error 503\).*Google.s side/);
+    expect(e.code).toBe("GEMINI_OVERLOADED");
     expect(e.transient).toBe(true);
   });
   it("a 403 is a video the AI can't open, not worth retrying", () => {
@@ -338,7 +456,9 @@ describe("gemini error messages", async () => {
     expect(e.retryable).toBe(false);
   });
   it("quota is per model on the free tier, so it moves on to the next model", () => {
-    expect(explain(new Error('{"error":{"code":429,"message":"You exceeded your current quota","status":"RESOURCE_EXHAUSTED"}}')).transient).toBe(true);
+    const e = explain(new Error('{"error":{"code":429,"message":"You exceeded your current quota","status":"RESOURCE_EXHAUSTED"}}'));
+    expect(e.transient).toBe(true);
+    expect(e.code).toBe("GEMINI_QUOTA");
   });
 });
 
