@@ -1,6 +1,8 @@
 import "server-only";
+import { flagCode } from "../flags";
 import { store } from "../store";
-import { bestTeam, formatOf, pickFixture, searchTerms, type AfEvent, type AfFixture, type AfLineup, type AfStats, type AfTeam } from "./teams";
+import type { Player } from "../types";
+import { bestTeam, formatOf, personScore, pickFixture, searchTerms, type AfEvent, type AfFixture, type AfLineup, type AfStats, type AfTeam } from "./teams";
 
 /**
  * API-Football v3, the ground truth for what happened. Free plan: 100 requests a day and a limited range of
@@ -51,6 +53,7 @@ export interface FoundMatch {
   home: AfTeam; away: AfTeam;
   events: AfEvent[]; lineups: AfLineup[]; stats: AfStats[];
   format: ReturnType<typeof formatOf>;
+  provider?: "apifootball" | "espn";
 }
 
 /** Highlight teams and score -> the fixture and everything about it. Null when it can't be pinned down. */
@@ -68,5 +71,48 @@ export async function findMatch(home: string, away: string, score: [number, numb
   ];
   // the fixture decides home and away; the highlight's orientation is fixed up by the caller
   const [fh, fa] = pick.fixture.teams.home.id === h.id ? [h, a] : [a, h];
-  return { fixture: pick.fixture, alternatives: pick.alternatives, swapped: pick.swapped, home: fh, away: fa, events, lineups, stats, format: formatOf(pick.fixture, all) };
+  return { fixture: pick.fixture, alternatives: pick.alternatives, swapped: pick.swapped, home: fh, away: fa, events, lineups, stats, format: formatOf(pick.fixture, all), provider: "apifootball" };
+}
+
+export interface AfSquadPlayer { id: number; name: string; number: number | null; position?: string | null }
+
+/** Cached squad roster for one API-Football team (1 request, cached forever). */
+export async function findSquad(teamId: number): Promise<AfSquadPlayer[]> {
+  const rows = await get<{ team: { id: number }; players: AfSquadPlayer[] }>("/players/squads", { team: teamId });
+  return rows[0]?.players ?? [];
+}
+
+/**
+ * Best-effort player headshot ID enrichment for ESPN-sourced matches.
+ * Uses cached team + squad lookups from API-Football so Player Cards keep real face cutouts;
+ * silently skips on quota/network/auth errors so indexing never fails.
+ */
+export async function attachApiFootballPhotos(players: Player[], homeName: string, awayName: string): Promise<void> {
+  if (!hasApiFootball() || !players.length) return;
+  const enrichSide = async (side: "home" | "away", teamName: string) => {
+    const sidePlayers = players.filter((p) => p.team === side && p.af == null);
+    if (!sidePlayers.length) return;
+    try {
+      const team = await findTeam(teamName, flagCode(teamName) != null);
+      if (!team) return;
+      const squad = await findSquad(team.id);
+      if (!squad.length) return;
+      for (const p of sidePlayers) {
+        let best: AfSquadPlayer | null = null;
+        let bestScore = 0;
+        for (const sq of squad) {
+          let s = personScore(p.name, sq.name);
+          if (p.number > 0 && sq.number != null && p.number === sq.number) s += 0.12;
+          if (s > bestScore) {
+            best = sq;
+            bestScore = s;
+          }
+        }
+        if (best && bestScore >= 0.72) p.af = best.id;
+      }
+    } catch (e) {
+      console.warn(`api-football photos (${teamName}):`, (e as Error).message);
+    }
+  };
+  await Promise.all([enrichSide("home", homeName), enrichSide("away", awayName)]);
 }

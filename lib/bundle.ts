@@ -9,7 +9,7 @@ export interface MatchBundle {
   id: string;
   version: 1;
   match: MatchInfo;
-  video: { youtubeId: string; title: string; duration: number };
+  video: { youtubeId: string; title: string; duration: number; embeddable?: boolean };
   moments: Moment[];
   segments: Segment[];
   players: Player[];
@@ -72,6 +72,8 @@ export interface MatchInfo {
   aggregate?: Record<Team, number>;
   /** Events confirmed by a data provider (false: Gemini only, shown as "AI-detected events"). */
   verified: boolean;
+  /** Which match-data provider supplied the verified fixture, when verified. */
+  provider?: "apifootball" | "espn";
   source: "featured" | "youtube";
   sourceUrl?: string;
   /** Why the events are unverified, when they are, in words for the viewer. */
