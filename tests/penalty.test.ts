@@ -240,4 +240,26 @@ describe("penalty collision & keeper mind games", () => {
     expect(panenka.result).toBe("goal");
     expect(panenka.dive.dir).toBe(-1);
   });
+
+  it("lets a keeper covering center save shots tucked just under the crossbar", () => {
+    let saves = 0;
+    for (let i = 0; i < 30; i++) {
+      let s = (i + 1) * 9301 + 49297;
+      const rng = () => { s = (s * 9301 + 49297) % 233280; return s / 233280; };
+      const shot = resolveShot({
+        aimSvg: { x: CX, y: BAR + 4 },
+        power: 0.65,
+        kickIdx: 0,
+        keeper: keeper("alisson"),
+        steadyHoldSec: 0.4,
+        zoneCounts: [0, 3, 0],
+        leanX: 0,
+        prevAimX: CX,
+        reducedMotion: true,
+        rng,
+      });
+      if (shot.result === "saved") saves++;
+    }
+    expect(saves).toBeGreaterThan(0);
+  });
 });

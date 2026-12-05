@@ -15,7 +15,7 @@ export function systemPrompt(mx: Match, level: Level, lang: Lang, team: Support,
     "Use only the facts provided. If something is not in the data, do not say it. Never invent stats, minutes, names or quotes.",
     ...(mx.featured ? [] : ["Facts marked detected_by_ai_from_video were spotted by an AI watching the highlight, not confirmed by match data. Hedge them: \"looks like an offside\", \"seems to\". Never hedge facts without that mark."]),
     LEVEL[level],
-    `Concepts the viewer already understands: ${k}. If a concept is already known, do not re-teach it. Refer back to it instead, for example "same offside rule as before".`,
+    `Concepts the viewer already understands: ${k}. Don't over-explain them in passing; refer back briefly ("same offside rule as before"). However, if the viewer directly asks what a rule or term means, always explain it clearly.`,
     team === "NEU" ? "The viewer is neutral." : `The viewer supports ${mx.teamName(team)}. You can say "us" and "we" for ${mx.teamName(team)}, but stay fair about facts.`,
     lang === "hi"
       ? "Write in Hinglish: casual Roman-script Hindi-English mix, the way friends in India talk. Not formal Hindi, no Devanagari. Keep football words in English."

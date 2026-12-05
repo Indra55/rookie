@@ -5,7 +5,7 @@ import type { Match } from "./match";
 import { moodAt, whyTemplate } from "./mood";
 import { stakesAt } from "./stakes";
 import { scoreLine } from "./state";
-import type { Lang, MatchState, Moment, Prefs, Team } from "./types";
+import type { Lang, MatchState, Moment, Prefs, Support, Team } from "./types";
 
 export const CHIPS = {
   en: ["Who's winning?", "Is this good for us?", "Why is everyone mad?", "Who should I watch?"],
@@ -16,7 +16,7 @@ export const CHIPS = {
  * Suggested questions that follow the match: the latest moment gets two of its own, then the evergreen ones.
  * New fans don't know what to ask, so the chips do the asking.
  */
-export function chipsFor(mx: Match, last: Moment | null, lang: Lang): string[] {
+export function chipsFor(mx: Match, last: Moment | null, lang: Lang, team?: Support): string[] {
   const hi = lang === "hi", who = last?.player != null ? mx.short(last.player) : null;
   const own: string[] = [];
   if (last) switch (last.type) {
@@ -32,7 +32,10 @@ export function chipsFor(mx: Match, last: Moment | null, lang: Lang): string[] {
     case "penalty_awarded": own.push(hi ? "Penalty kyun mili?" : "Why was it a penalty?"); break;
     case "free_kick": own.push(hi ? "Free kick kya hota hai?" : "What is a free kick?", hi ? "Penalty kyun nahi mili?" : "Why isn't it a penalty?"); break;
   }
-  return [...own, ...CHIPS[lang]].filter((c, i, a) => a.indexOf(c) === i).slice(0, 4);
+  const base = team === "NEU"
+    ? CHIPS[lang].map((c, i) => (i === 1 ? (hi ? "Abhi kya daav pe hai?" : "What's at stake now?") : c))
+    : CHIPS[lang];
+  return [...own, ...base].filter((c, i, a) => a.indexOf(c) === i).slice(0, 4);
 }
 
 /** Deterministic answers for when Groq is unavailable. */

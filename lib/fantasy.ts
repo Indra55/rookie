@@ -36,7 +36,7 @@ export function statsbombLedger(b: Pick<MatchBundle, "events" | "players" | "mom
           lastPenWinner = [...penWinners].reverse().find((m) => m.matchT <= e.t)?.player ?? null;
           if (lastPenWinner !== e.pl) add(e.t, lastPenWinner, F.assist, "Won the penalty");
         }
-        for (const id of on) if (player(id)!.team !== e.team && ["GK", "DEF"].includes(role(id))) add(e.t, id, F.goalConceded, "Goal conceded");
+        for (const id of on) if (player(id)?.team !== e.team && ["GK", "DEF"].includes(role(id))) add(e.t, id, F.goalConceded, "Goal conceded");
       } else if (e.out === "Saved") {
         const gk = b.players.find((p) => p.team !== e.team && on.has(p.id) && p.position === "Goalkeeper");
         add(e.t, gk?.id, e.pen ? F.penaltySave : F.save, e.pen ? "Penalty save" : "Save");
@@ -45,7 +45,7 @@ export function statsbombLedger(b: Pick<MatchBundle, "events" | "players" | "mom
     } else if (e.k === "Duel" && e.won) add(e.t, e.pl, F.tackleWon, "Tackle won");
     else if (e.k === "Interception" && e.won) add(e.t, e.pl, F.interceptionWon, "Interception");
     else if (e.card) add(e.t, e.pl, e.card === "Yellow Card" ? F.yellow : F.red, e.card);
-    else if (e.k === "Substitution") { on.delete(e.pl!); on.add(e.on!); add(e.t, e.on, F.substitute, "Came on"); }
+    else if (e.k === "Substitution") { if (e.pl != null) on.delete(e.pl); if (e.on != null && byId.has(e.on)) { on.add(e.on); add(e.t, e.on, F.substitute, "Came on"); } }
   }
   return out;
 }
@@ -65,7 +65,7 @@ export function genericLedger(moments: Moment[], players: Player[]): PointEvent[
   const keeper = (t: Team) => [...on].find((id) => known.get(id)?.team === t && role(id) === "GK");
   for (const m of moments) {
     if (m.period === 5) continue;
-    if (m.type === "substitution") { if (m.player != null) on.delete(m.player); if (m.on != null) { on.add(m.on); add(m.matchT, m.on, F.substitute, "Came on"); } continue; }
+    if (m.type === "substitution") { if (m.player != null) on.delete(m.player); if (m.on != null && known.has(m.on)) { on.add(m.on); add(m.matchT, m.on, F.substitute, "Came on"); } continue; }
     if (isGoal(m) && m.team) {
       if (m.ownGoal) add(m.matchT, m.player, F.ownGoal, "Own goal");
       else {
@@ -73,7 +73,7 @@ export function genericLedger(moments: Moment[], players: Player[]): PointEvent[
         add(m.matchT, m.assist, F.assist, "Assist");
       }
       const conceded = m.team === "home" ? "away" : "home";
-      for (const id of on) if (known.get(id)!.team === conceded && ["GK", "DEF"].includes(role(id))) add(m.matchT, id, F.goalConceded, "Goal conceded");
+      for (const id of on) if (known.get(id)?.team === conceded && ["GK", "DEF"].includes(role(id))) add(m.matchT, id, F.goalConceded, "Goal conceded");
     } else if (m.type === "penalty_kick") {
       add(m.matchT, m.player, F.penaltyMiss, "Penalty miss");
       if (m.outcome === "Saved" && m.team) add(m.matchT, keeper(m.team === "home" ? "away" : "home"), F.penaltySave, "Penalty save");

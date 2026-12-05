@@ -10,9 +10,11 @@ const clamp = (n: number) => Math.max(0, Math.min(1, n));
 
 /** Is this moment good (+1), bad (-1) or neither (0) for a team? */
 export function swing(m: Moment, team: Team): number {
+  if (!m.team) return 0;
   const mine = m.team === team ? 1 : -1;
   switch (m.type) {
-    case "goal": case "penalty_awarded": case "var_check": return mine;
+    case "goal": case "penalty_awarded": return mine;
+    case "var_check": return m.outcome === "Overturned" ? -mine : mine;
     case "penalty_kick": case "shootout_kick": return m.outcome === "Goal" ? mine : -mine;
     case "big_chance": return mine * 0.4;
     case "big_save": return -mine * 0.4;

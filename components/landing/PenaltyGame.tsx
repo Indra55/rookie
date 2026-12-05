@@ -232,6 +232,12 @@ const BOX6_R1 = projectPoint(HALF_W + 44, 0, 0.45);
 const SPOT_BALL = projectBall(0, 0, 0);
 
 const POWER_ARC_R = 17;
+// Side power bar: drawn on the right, mirrored to the left when you aim right so a thumb never covers it.
+const METER_X = 336;
+const METER_TOP = 54;
+const METER_H = 84;
+const METER_BOT = METER_TOP + METER_H;
+const METER_FLIP = -(METER_X * 2 + 7 - VB_W); // shift that mirrors the bar to the left edge
 const POWER_ARC_C = 2 * Math.PI * POWER_ARC_R;
 
 /* ---------------------------------- game ------------------------------------ */
@@ -647,9 +653,12 @@ export function PenaltyGame() {
               aimArcPathRef.current.setAttribute("stroke", isHot ? "#ff6b3d" : "#f1efe9");
             }
           }
+          if (meterWrapRef.current && ph === "charge") {
+            meterWrapRef.current.setAttribute("transform", a.x > CX + 40 ? `translate(${METER_FLIP} 0)` : "");
+          }
           if (meterFillRef.current && ph === "charge") {
-            const h = 88 * pw;
-            meterFillRef.current.setAttribute("y", (134 - h).toFixed(1));
+            const h = METER_H * pw;
+            meterFillRef.current.setAttribute("y", (METER_BOT - h).toFixed(1));
             meterFillRef.current.setAttribute("height", h.toFixed(1));
             meterFillRef.current.setAttribute("fill", isHot ? "#ff6b3d" : isSweet ? "#c6ff3d" : "#f1efe9");
           }
@@ -991,10 +1000,10 @@ export function PenaltyGame() {
   const initAR = armGeometry(1, initGR);
 
   return (
-    <div className="grid items-center gap-10 lg:grid-cols-[1fr_1.3fr]">
-      <div>
+    <div className="grid items-center gap-8 lg:grid-cols-[1fr_1.3fr] lg:gap-10">
+      <div className="min-w-0">
         <p className="label">Your turn</p>
-        <h2 className="display mt-3 text-5xl font-black uppercase leading-[.9] sm:text-6xl">
+        <h2 className="display mt-3 text-[44px] font-black uppercase leading-[.9] sm:text-6xl">
           Pick your corner. Hold to strike.
         </h2>
         <p className="serif mt-4 max-w-[44ch] text-lg leading-snug text-chalk/85">
@@ -1002,7 +1011,7 @@ export function PenaltyGame() {
         </p>
 
         <p className="label mt-7">Pick your keeper</p>
-        <div className="mt-3 flex gap-3 overflow-x-auto pb-2 pt-2 [scrollbar-width:none]">
+        <div className="-mx-5 mt-3 flex gap-3 overflow-x-auto px-5 pb-2 pt-2 [scrollbar-width:none] sm:mx-0 sm:px-0">
           {KEEPERS.map((x, i) => (
             <KeeperChip key={x.id} k={x} i={i} on={x.id === kid} best={best[x.id]} onPick={() => chooseKeeper(x.id)} />
           ))}
@@ -1074,7 +1083,7 @@ export function PenaltyGame() {
         </div>
       </div>
 
-      <div className="relative overflow-hidden rounded-3xl border hair bg-turf">
+      <div className="relative min-w-0 overflow-hidden rounded-3xl border hair bg-turf">
         <svg
           ref={svgRef}
           viewBox={`0 0 ${VB_W} ${VB_H}`}
@@ -1383,13 +1392,13 @@ export function PenaltyGame() {
 
             {/* Side power bar with clear sweet-spot bracket (visible while charging) */}
             <g ref={meterWrapRef} style={{ opacity: 0 }} pointerEvents="none">
-              <rect x={336} y={46} width={7} height={88} rx={3.5} fill="#ffffff18" />
+              <rect x={METER_X} y={METER_TOP} width={7} height={METER_H} rx={3.5} fill="#ffffff18" />
               {/* Sweet spot target window: [54%..84%] */}
               <rect
-                x={334}
-                y={134 - 88 * SWEET_MAX}
+                x={METER_X - 2}
+                y={METER_BOT - METER_H * SWEET_MAX}
                 width={11}
-                height={88 * (SWEET_MAX - SWEET_MIN)}
+                height={METER_H * (SWEET_MAX - SWEET_MIN)}
                 rx={2}
                 fill="#c6ff3d"
                 fillOpacity="0.16"
@@ -1398,9 +1407,9 @@ export function PenaltyGame() {
                 strokeWidth="0.9"
               />
               {/* Overhit top cap */}
-              <rect x={336} y={46} width={7} height={88 * (1 - SWEET_MAX)} rx={2} fill="#ff6b3d" fillOpacity="0.22" />
-              <rect ref={meterFillRef} x={336} y={134} width={7} height={0} rx={3.5} fill="#f1efe9" />
-              <text x={339.5} y={144} textAnchor="middle" className="font-mono" fontSize="6.5" fill="#8e8d87">
+              <rect x={METER_X} y={METER_TOP} width={7} height={METER_H * (1 - SWEET_MAX)} rx={2} fill="#ff6b3d" fillOpacity="0.22" />
+              <rect ref={meterFillRef} x={METER_X} y={METER_BOT} width={7} height={0} rx={3.5} fill="#f1efe9" />
+              <text x={METER_X + 3.5} y={METER_BOT + 10} textAnchor="middle" className="font-mono" fontSize="6.5" fill="#8e8d87">
                 PWR
               </text>
             </g>

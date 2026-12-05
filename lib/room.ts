@@ -32,9 +32,10 @@ export function roomCue(mx: Match, m: Moment, prefs: Prefs, score?: Record<Team,
         ? cue("down", [["Hands on heads. That one hurts.", "Sab sir pakad ke baithe hain. Yeh dukhta hai."]], [["That's just unlucky.", "Bas kismat kharab thi."]])
         : cue("even", [["A wince for the defender.", "Defender ke liye sab ko bura laga."]], [["Poor guy, he'll want to forget that.", "Bechara, yeh bhoolna chahega."]]);
     if (side === "us") {
-      const react: L[] = lead === 0 ? [["Up on your feet. We're level!", "Khade ho jao. Barabar ho gaye!"]]
-        : lead === 1 ? [["Everyone is up. We're in front!", "Sab khade hain. Hum aage!"]]
-          : [["Big cheer, then grins all round. This is comfortable now.", "Zor ka cheer, sab muskura rahe hain. Ab aaram hai."]];
+      const react: L[] = lead < 0 ? [["Big cheer. We're still behind, but right back in this!", "Zor ka cheer. Abhi peeche hain, par match mein wapas aa gaye!"]]
+        : lead === 0 ? [["Up on your feet. We're level!", "Khade ho jao. Barabar ho gaye!"]]
+          : lead === 1 ? [["Everyone is up. We're in front!", "Sab khade hain. Hum aage!"]]
+            : [["Big cheer, then grins all round. This is comfortable now.", "Zor ka cheer, sab muskura rahe hain. Ab aaram hai."]];
       return cue("up", react, [
         ...(assist ? [[`Did you see ${assist}'s pass?`, `${assist} ka pass dekha?`] as L] : []),
         [`${who}! Knew he'd get one.`, `${who}! Pata tha yeh maarega.`],

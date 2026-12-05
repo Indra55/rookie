@@ -310,7 +310,7 @@ export function sampleKeeperAt(plan: KeeperDivePlan, t: number): KeeperPoseState
     x: plan.startX + (plan.targetX - plan.startX) * e,
     y: plan.targetY * e,
     rot: plan.targetRot * e,
-    stretch: plan.dir === 0 ? e * 0.55 : e,
+    stretch: plan.dir === 0 && !plan.high ? e * 0.55 : e,
     dir: plan.dir,
   };
 }
@@ -335,9 +335,9 @@ export function keeperGlovesLocal(dir: -1 | 0 | 1, stretch: number, reach: numbe
   const readyR: Vec2 = { x: 27, y: -34 };
 
   if (dir === 0) {
-    // Staying central: big star-jump / high-guard stance
+    // Staying central: hands together above the head for high shots, wide star-jump for low/mid
     const raise = high ? -98 - reach * 0.45 : -68 - reach * 0.2;
-    const spread = 26 + reach * 0.35;
+    const spread = high ? 12 : 26 + reach * 0.35;
     return [
       { x: readyL.x + (-spread - readyL.x) * stretch, y: readyL.y + (raise - readyL.y) * stretch },
       { x: readyR.x + (spread - readyR.x) * stretch, y: readyR.y + (raise - readyR.y) * stretch },
@@ -609,28 +609,19 @@ export function resolveShot(input: ResolveShotInput): ShotOutcome {
   let saveContact: Vec2 | undefined;
   let afterVel = { x: targetWx * 0.25, y: 15, z: 0.7 };
 
-  if (nearestWood.dist < postHitR) {
+  const hitWoodwork = nearestWood.dist < postHitR;
+  if (hitWoodwork && !insidePostEdge) {
+    // Rattled the outside/front of woodwork -> bounces away!
     woodworkPoint = nearestWood.closest;
-    if (insidePostEdge) {
-      // Glanced the INSIDE of the post or underside of the crossbar -> IN OFF THE WOODWORK!
-      result = "goal";
-      inOffWoodwork = true;
-      tag = "in-off-post";
-      const kickInX = nearestWood.kind === "left" ? 85 : nearestWood.kind === "right" ? -85 : targetWx * 0.15;
-      const kickInY = nearestWood.kind === "bar" ? -95 : -20;
-      afterVel = { x: kickInX, y: kickInY, z: 0.85 };
-    } else {
-      // Rattled the outside/front of woodwork -> bounces away!
-      result = "post";
-      const outX =
-        nearestWood.kind === "left"
-          ? -95 - power * 60
-          : nearestWood.kind === "right"
-            ? 95 + power * 60
-            : targetWx * 0.4;
-      const outY = nearestWood.kind === "bar" ? 110 + power * 80 : 65 + power * 45;
-      afterVel = { x: outX, y: outY, z: -0.55 };
-    }
+    result = "post";
+    const outX =
+      nearestWood.kind === "left"
+        ? -95 - power * 60
+        : nearestWood.kind === "right"
+          ? 95 + power * 60
+          : targetWx * 0.4;
+    const outY = nearestWood.kind === "bar" ? 110 + power * 80 : 65 + power * 45;
+    afterVel = { x: outX, y: outY, z: -0.55 };
   } else if (!insideFrame) {
     if (sy <= BAR) {
       result = "over";
@@ -641,7 +632,7 @@ export function resolveShot(input: ResolveShotInput): ShotOutcome {
       afterVel = { x: targetWx * 0.75 + Math.sign(targetWx) * 40, y: 20, z: 1.4 };
     }
   } else {
-    // Ball is cleanly on target! Check deterministic collision against keeper's actual pose at t = T
+    // Ball is on target (including glancing inside post/crossbar): check keeper collision BEFORE awarding a goal
     const saveCheck = checkKeeperSave(ballPt, dive, T, k);
     if (saveCheck.saved) {
       result = "saved";
@@ -654,6 +645,15 @@ export function resolveShot(input: ResolveShotInput): ShotOutcome {
       const awayX = (sx - saveCheck.contact.x) * 4.5 + (dive.dir !== 0 ? dive.dir * 90 : Math.sign(targetWx || 1) * 70);
       const awayY = (saveCheck.fingertip ? 95 : 55) + power * 55;
       afterVel = { x: awayX, y: awayY, z: -0.45 - power * 0.25 };
+    } else if (hitWoodwork && insidePostEdge) {
+      // Beat the keeper AND glanced the inside of the post or underside of the crossbar -> IN OFF THE WOODWORK!
+      woodworkPoint = nearestWood.closest;
+      result = "goal";
+      inOffWoodwork = true;
+      tag = "in-off-post";
+      const kickInX = nearestWood.kind === "left" ? 85 : nearestWood.kind === "right" ? -85 : targetWx * 0.15;
+      const kickInY = nearestWood.kind === "bar" ? -95 : -20;
+      afterVel = { x: kickInX, y: kickInY, z: 0.85 };
     } else {
       result = "goal";
       const isTopBins = Math.abs(targetWx) > HALF_W - 34 && targetWy > GOAL_H - 36;

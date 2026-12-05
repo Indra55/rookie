@@ -3,6 +3,8 @@ import { matchToVideo, videoFor } from "@/lib/clock";
 import { chipsFor } from "@/lib/ask";
 import { featuredBundle } from "@/lib/featured";
 import { Match } from "@/lib/match";
+import { genericLedger } from "@/lib/fantasy";
+import { moodAt } from "@/lib/mood";
 import { cardLine, cardWhy } from "@/lib/moments";
 import { seasonCard } from "@/lib/playerdb";
 import { roomCue } from "@/lib/room";
@@ -40,6 +42,13 @@ describe("room cues", () => {
   it("speaks Hinglish when asked", () => {
     expect(roomCue(mx, goal, prefs("home", "hi"), score)!.react).not.toEqual(roomCue(mx, goal, prefs("home"), score)!.react);
   });
+  it("does not say comfortable when your team scores while still trailing", () => {
+    const mbappe80 = mx.moments.find((m) => m.type === "penalty_kick" && m.period === 2)!;
+    const cue = roomCue(mx, mbappe80, prefs("away"), { home: 2, away: 1 })!;
+    expect(cue.feel).toBe("up");
+    expect(cue.react).not.toMatch(/comfortable/i);
+    expect(cue.react).toMatch(/behind|back in/i);
+  });
   it("says nothing for a substitution", () => {
     expect(roomCue(mx, mx.moments.find((m) => m.type === "substitution")!, prefs("home"))).toBeNull();
   });
@@ -62,6 +71,25 @@ describe("ask chips", () => {
   it("leads with questions about the latest moment", () => {
     expect(chipsFor(mx, goal, "en")[0]).toBe(`Who is ${mx.short(goal.player)}?`);
     expect(chipsFor(mx, null, "en")).toHaveLength(4);
+    expect(chipsFor(mx, null, "en", "NEU")).not.toContain("Is this good for us?");
+  });
+});
+
+describe("regression guards", () => {
+  it("handles Gemini-only substitutions with negative player IDs in genericLedger", () => {
+    const players = [...mx.b.players, { id: -1, name: "Sub Guy", short: "Sub", team: "home" as const, position: "Forward", number: 99, starter: false }];
+    const moments: Moment[] = [
+      { ...goal, id: "sub-1", type: "substitution", period: 2, minute: 60, second: 0, matchT: 3600, videoT: 10, team: "home", on: -1, player: mx.b.players[0].id, importance: 1, concept: "substitution" },
+      { ...goal, id: "goal-1", type: "goal", period: 2, minute: 65, second: 0, matchT: 3900, videoT: 20, team: "home", player: mx.b.players[0].id, importance: 3, concept: "goal" },
+    ];
+    expect(() => genericLedger(moments, players)).not.toThrow();
+  });
+  it("marks overturned VAR goal against your team as furious, not euphoric", () => {
+    const varM: Moment = { ...goal, id: "var-over", type: "var_check", period: 2, minute: 70, second: 0, matchT: 4200, videoT: 300, team: "home", outcome: "Overturned", importance: 3, concept: "var" };
+    const b = structuredClone(mx.b);
+    b.moments = [varM];
+    const m2 = new Match(b);
+    expect(moodAt(m2, stateFromMatchT(m2, 4205), "home").mood).toBe("furious");
   });
 });
 
